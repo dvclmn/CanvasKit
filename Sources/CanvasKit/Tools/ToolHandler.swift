@@ -37,22 +37,22 @@ final class ToolHandler {
   ) {
     self.configuration = configuration
 
-    let initialSelection: ToolSelection? = configuration.defaultToolID.map { ToolSelection(id: $0)
+    let initialSelection: ToolSelection? = configuration.defaultToolID.map {
+      ToolSelection(id: $0)
     }
 
-    self.selection = Self.normalisedSelection(
-      initialSelection,
-      for: configuration
-    ) ?? .default
-
+    self.selection =
+      Self.normalisedSelection(
+        initialSelection,
+        for: configuration,
+      ) ?? .default
   }
 }
 
 // MARK: - Computed helpers
 extension ToolHandler {
-  public var isToolUseEnabled: Bool { configuration != nil }
-  public var tools: [any CanvasTool] { configuration?.tools ?? [] }
-  public var committedToolID: CanvasToolID? { selection?.committedToolID }
+  public var tools: [any CanvasTool] { configuration.tools }
+  public var committedToolID: CanvasToolID { selection.committedToolID }
 }
 
 // MARK: - Tool
@@ -63,7 +63,6 @@ extension ToolHandler {
   /// This returns `nil` only if selection has somehow drifted away from the
   /// current catalogue.
   public var committedTool: (any CanvasTool)? {
-    guard let committedToolID else { return nil }
     return registeredTool(for: committedToolID)
   }
 
@@ -73,7 +72,7 @@ extension ToolHandler {
   }
 
   public func registeredTool(for id: CanvasToolID) -> (any CanvasTool)? {
-    configuration?.registeredTool(for: id)
+    configuration.registeredTool(for: id)
   }
 }
 
@@ -127,11 +126,13 @@ extension ToolHandler {
   /// The keyboard modifier uses this to schedule ``armPendingSpringLoads``.
   /// Returns `nil` when there are no pending sticky overrides.
   var pendingSpringLoadArmingDelay: TimeInterval? {
-    guard let configuration else { return nil }
+    //    guard let configuration else { return nil }
     let now = Date()
-    let remainingTimes = overrides.compactMap { ovr -> TimeInterval? in
-      guard ovr.binding.mode == .sticky, !ovr.isArmed, heldKeys.contains(ovr.key) else { return nil }
-      let elapsed = now.timeIntervalSince(ovr.startedAt)
+    let remainingTimes = overrides.compactMap { override -> TimeInterval? in
+      guard override.binding.mode == .sticky, !override.isArmed, heldKeys.contains(override.key) else {
+        return nil
+      }
+      let elapsed = now.timeIntervalSince(override.startedAt)
       let remaining = configuration.springLoadDelay - elapsed
       return remaining > 0 ? remaining : 0
     }
@@ -141,7 +142,7 @@ extension ToolHandler {
   /// Arms any pending `.sticky` overrides whose hold duration has exceeded
   /// `springLoadDelay` and whose key is still held.
   func armPendingSpringLoads() {
-    guard let configuration else { return }
+    //    guard let configuration else { return }
     let now = Date()
     for i in overrides.indices {
       let o = overrides[i]
@@ -161,15 +162,15 @@ extension ToolHandler {
 extension ToolHandler {
 
   func setCommittedTool(_ tool: any CanvasTool) {
-    configuration?.register(tool)
-    selection?.committedToolID = tool.id
+    configuration.register(tool)
+    selection.committedToolID = tool.id
     overrides.removeAll()
   }
 
   /// Set the committed/base tool by id, looking it up in the registry.
   func setCommittedTool(id: CanvasToolID) {
-    guard let configuration, configuration.containsTool(id) else { return }
-    selection?.committedToolID = id
+    guard configuration.containsTool(id) else { return }
+    selection.committedToolID = id
     overrides.removeAll()
   }
 
@@ -180,11 +181,15 @@ extension ToolHandler {
   /// repaired to the catalogue's default. Releasing an active override then
   /// reveals this newly committed selection.
   func synchroniseCommittedSelection(_ selection: ToolSelection) {
-    guard let configuration else {
-      self.selection = nil
+    //    guard let configuration else {
+    //      self.selection = nil
+    //      return
+    //    }
+    if let normalised = Self.normalisedSelection(selection, for: configuration) {
+      self.selection = normalised
       return
     }
-    self.selection = Self.normalisedSelection(selection, for: configuration)
+    //    self.selection = Self.normalisedSelection(selection, for: configuration)
   }
 
   @available(*, deprecated, renamed: "setCommittedTool(_:)")
@@ -198,11 +203,11 @@ extension ToolHandler {
   }
 
   func setBindings(_ bindings: [ToolBinding]) {
-    configuration?.setBindings(bindings)
+    configuration.setBindings(bindings)
   }
 
   func registerTools(_ tools: [any CanvasTool]) {
-    configuration?.register(tools)
+    configuration.register(tools)
   }
 
   func handleKeyDown(_ key: KeyEquivalent) {
@@ -237,7 +242,7 @@ extension ToolHandler {
   /// Returns the first shortcut key bound to the given tool id, if any.
   /// Useful for displaying keyboard shortcuts in menus and tooltips.
   func shortcut(for id: CanvasToolID) -> KeyboardShortcut? {
-    configuration?.shortcut(for: id)
+    configuration.shortcut(for: id)
   }
 }
 
@@ -246,7 +251,7 @@ extension ToolHandler {
 extension ToolHandler {
 
   private func matchingBindings(for key: KeyEquivalent) -> [ToolBinding] {
-    guard let configuration else { return [] }
+    //    guard let configuration else { return [] }
     return configuration.activeBindings
       .enumerated()
       .filter { _, binding in
@@ -326,7 +331,7 @@ extension ToolHandler {
   }
 
   var keysToWatch: Set<KeyEquivalent> {
-    guard let configuration else { return [] }
+    //    guard let configuration else { return [] }
     return Set(configuration.activeBindings.map(\.shortcut.key))
   }
 }
