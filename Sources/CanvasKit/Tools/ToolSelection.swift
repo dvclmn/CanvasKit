@@ -17,7 +17,7 @@ public struct ToolSelection: Sendable, Equatable, Hashable {
     self.committedToolID = committedToolID
   }
 
-  /// Falls back to default tool ID `select` if no configuration default found
+  /// Selects the first registered tool, or Select if the catalogue is empty.
   public init(configuration: ToolConfiguration) {
     let id = configuration.defaultToolID ?? .select
     self.init(id: id)
@@ -25,7 +25,7 @@ public struct ToolSelection: Sendable, Equatable, Hashable {
 }
 
 extension ToolSelection {
-  
+
   /// The default tool selection is the Select Tool
   public static var `default`: Self { .init(id: .select) }
 }

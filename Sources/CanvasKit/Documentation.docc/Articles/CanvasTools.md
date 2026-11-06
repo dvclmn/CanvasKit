@@ -24,6 +24,8 @@ CanvasView(
 .toolPalette()
 ```
 
+Omitting `toolConfiguration` leaves the canvas without a tool runtime: Select still provides fallback input handling, but there are no tool shortcuts or palette. Supplying a configuration creates the internal handler with a non-optional catalogue and committed selection. Without a selection binding, the first registered tool becomes the initial selection. An empty catalogue also falls back to Select and exposes no tool shortcuts or palette.
+
 By default, `V`, `H`, and `Z` are sticky shortcuts for Select, Pan, and Zoom. Space is a hold shortcut that temporarily spring-loads Pan while the key is held.
 
 ## Parent-owned committed selection
@@ -44,7 +46,7 @@ CanvasView(
 
 The binding has four explicit ownership rules:
 
-1. The binding supplies the initial committed id. CanvasKit normalises an id that is absent from the initial catalogue to ``ToolConfiguration/defaultToolID`` and writes the repaired value back.
+1. The binding supplies the initial committed id. CanvasKit normalises an id that is absent from the initial catalogue to ``ToolConfiguration/defaultToolID`` (or Select for an empty catalogue) and writes the repaired value back.
 2. Later parent writes update the committed tool, while built-in palette choices and committing keyboard shortcuts update the parent binding.
 3. Key-held and spring-loaded overrides remain internal runtime state. They change the tool used to resolve input but never rewrite `ToolSelection`.
 4. If the parent changes selection during an override, that override remains effective until release and then reveals the new committed tool.

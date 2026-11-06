@@ -16,11 +16,10 @@ struct CanvasToolPalette: View {
 
     VStack(spacing: 4) {
 
-      if let configuration = store.toolHandler.configuration {
-        MainTools(configuration)
+      if let toolHandler = store.toolHandler, !toolHandler.tools.isEmpty {
+        MainTools(toolHandler)
+        Divider()
       }
-
-      Divider()
 
       Button {
         store.currentTransform.scale = 1.0
@@ -58,11 +57,11 @@ extension CanvasToolPalette {
   }
 
   @ViewBuilder
-  private func MainTools(_ configuration: ToolConfiguration) -> some View {
+  private func MainTools(_ toolHandler: ToolHandler) -> some View {
     VStack(spacing: 0) {
-      ForEach(configuration.tools, id: \.id) { tool in
+      ForEach(toolHandler.tools, id: \.id) { tool in
         ToolButtonView(
-          toolHandler: store.toolHandler,
+          toolHandler: toolHandler,
           tool: tool,
           toolbarWidth: effectiveWidth,
         )

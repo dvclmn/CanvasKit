@@ -1,5 +1,5 @@
 //
-//  Handler+Tool.swift
+//  ToolHandler.swift
 //  CanvasKit
 //
 //  Created by Dave Coleman on 8/7/2025.
@@ -14,7 +14,8 @@ private import ViewTools
 /// This is internal runtime machinery layered on top of ``ToolConfiguration``:
 /// configuration describes the tool catalogue and binding policy, while the
 /// handler owns committed selection, transient key-held overrides, and the
-/// effective tool used to resolve canvas input right now.
+/// effective tool used to resolve canvas input right now. A handler always has
+/// a configuration and selection; `CanvasHandler` owns whether one exists.
 @Observable
 final class ToolHandler {
 
@@ -33,19 +34,15 @@ final class ToolHandler {
 
   init(
     configuration: ToolConfiguration,
-    selection: ToolSelection = .default,
+    selection: ToolSelection,
   ) {
     self.configuration = configuration
+    self.selection = Self.normalisedSelection(selection, for: configuration)
+  }
 
-    let initialSelection: ToolSelection? = configuration.defaultToolID.map {
-      ToolSelection(id: $0)
-    }
-
-    self.selection =
-      Self.normalisedSelection(
-        initialSelection,
-        for: configuration,
-      ) ?? .default
+  /// Starts with the catalogue's first tool, or fallback Select if it is empty.
+  convenience init(configuration: ToolConfiguration) {
+    self.init(configuration: configuration, selection: .init(configuration: configuration))
   }
 }
 
@@ -61,7 +58,7 @@ extension ToolHandler {
   /// The registered tool for the committed selection, if any.
   ///
   /// This returns `nil` only if selection has somehow drifted away from the
-  /// current catalogue.
+  /// current catalogue, including when the catalogue is empty.
   public var committedTool: (any CanvasTool)? {
     return registeredTool(for: committedToolID)
   }
@@ -126,7 +123,6 @@ extension ToolHandler {
   /// The keyboard modifier uses this to schedule ``armPendingSpringLoads``.
   /// Returns `nil` when there are no pending sticky overrides.
   var pendingSpringLoadArmingDelay: TimeInterval? {
-    //    guard let configuration else { return nil }
     let now = Date()
     let remainingTimes = overrides.compactMap { override -> TimeInterval? in
       guard override.binding.mode == .sticky, !override.isArmed, heldKeys.contains(override.key) else {
@@ -142,7 +138,6 @@ extension ToolHandler {
   /// Arms any pending `.sticky` overrides whose hold duration has exceeded
   /// `springLoadDelay` and whose key is still held.
   func armPendingSpringLoads() {
-    //    guard let configuration else { return }
     let now = Date()
     for i in overrides.indices {
       let o = overrides[i]
@@ -181,15 +176,7 @@ extension ToolHandler {
   /// repaired to the catalogue's default. Releasing an active override then
   /// reveals this newly committed selection.
   func synchroniseCommittedSelection(_ selection: ToolSelection) {
-    //    guard let configuration else {
-    //      self.selection = nil
-    //      return
-    //    }
-    if let normalised = Self.normalisedSelection(selection, for: configuration) {
-      self.selection = normalised
-      return
-    }
-    //    self.selection = Self.normalisedSelection(selection, for: configuration)
+    self.selection = Self.normalisedSelection(selection, for: configuration)
   }
 
   @available(*, deprecated, renamed: "setCommittedTool(_:)")
@@ -251,7 +238,6 @@ extension ToolHandler {
 extension ToolHandler {
 
   private func matchingBindings(for key: KeyEquivalent) -> [ToolBinding] {
-    //    guard let configuration else { return [] }
     return configuration.activeBindings
       .enumerated()
       .filter { _, binding in
@@ -315,23 +301,16 @@ extension ToolHandler {
   }
 
   private static func normalisedSelection(
-    _ selection: ToolSelection?,
+    _ selection: ToolSelection,
     for configuration: ToolConfiguration,
-  ) -> ToolSelection? {
-
-    guard let selection,
-      configuration.containsTool(selection.committedToolID)
-    else {
-      // If the configuration has a default tool, use that
-      return configuration.defaultToolID.map {
-        .init(id: $0)
-      }
+  ) -> ToolSelection {
+    guard configuration.containsTool(selection.committedToolID) else {
+      return .init(configuration: configuration)
     }
     return selection
   }
 
   var keysToWatch: Set<KeyEquivalent> {
-    //    guard let configuration else { return [] }
     return Set(configuration.activeBindings.map(\.shortcut.key))
   }
 }

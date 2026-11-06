@@ -16,9 +16,9 @@ import SwiftUI
 ///
 /// `ToolConfiguration` deliberately does not know about transient runtime state
 /// such as the committed selection or a Space-held Pan override. For the
-/// committed selection, ask `ToolHandler` / ``ToolSelection``. For the tool
-/// that is actually active right now, ask `ToolHandler` for `effectiveTool` /
-/// `effectiveToolID`.
+/// committed selection, pass a binding to ``ToolSelection`` into ``CanvasView``.
+/// CanvasKit keeps the effective tool and key-held overrides in its internal
+/// runtime handler.
 ///
 /// Registering a tool with an existing `CanvasToolID` replaces the previous
 /// tool for that ID, which makes it easy to customise built-in tools while

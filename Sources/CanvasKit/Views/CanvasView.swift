@@ -33,9 +33,13 @@ where Content: View, ViewportOverlay: View {
   ///   - coordinateSpaceMapper: Optional binding that receives the current mapper.
   ///   - pointerStyle: Optional binding that receives the style resolved by the current tool.
   ///   - toolConfiguration: Optional initial tool catalogue and shortcut policy.
+  ///     With `nil`, the canvas uses fallback Select behaviour without tool
+  ///     shortcuts or a palette. An empty catalogue also falls back to Select.
   ///   - toolSelection: Optional parent-owned committed tool selection. The
   ///     selection is normalised against `toolConfiguration`, synchronised in
-  ///     both directions, and never receives transient key-held overrides.
+  ///     both directions, and never receives transient key-held overrides. If
+  ///     omitted, selection starts with the first registered tool, or Select
+  ///     when the catalogue is absent or empty.
   ///   - content: The artwork or document view rendered inside the canvas.
   public init(
     size: CGSize? = nil,

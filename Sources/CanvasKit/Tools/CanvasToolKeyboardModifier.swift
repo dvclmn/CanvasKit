@@ -18,21 +18,22 @@ struct CanvasToolKeyboardModifier: ViewModifier {
     content
       // A canvas may receive keyboard focus through user interaction, but appearing during a
       // SwiftUI update must not displace an active editor or other first responder.
-      .focusable(true)
+      .focusable(store.hasTools)
       .focused($isFocused)
       .focusEffectDisabled()
       .onKeyPress(
-        keys: store.toolHandler.keysToWatch,
+        keys: store.toolHandler?.keysToWatch ?? [],
         phases: .all,
       ) { result in
+        guard let toolHandler = store.toolHandler else { return .ignored }
 
         switch result.phase {
           case .up:
-            store.toolHandler.handleKeyUp(result.key)
+            toolHandler.handleKeyUp(result.key)
             schedulePendingSpringLoadArming()
 
           case .down:
-            store.toolHandler.handleKeyDown(result.key)
+            toolHandler.handleKeyDown(result.key)
             schedulePendingSpringLoadArming()
           default: break
         }
@@ -56,7 +57,7 @@ extension CanvasToolKeyboardModifier {
   private func schedulePendingSpringLoadArming() {
     springLoadArmingTask?.cancel()
 
-    guard let delay = store.toolHandler.pendingSpringLoadArmingDelay else {
+    guard let delay = store.toolHandler?.pendingSpringLoadArmingDelay else {
       springLoadArmingTask = nil
       return
     }
@@ -66,7 +67,7 @@ extension CanvasToolKeyboardModifier {
       try? await Task.sleep(nanoseconds: nanoseconds)
       guard !Task.isCancelled else { return }
 
-      store.toolHandler.armPendingSpringLoads()
+      store.toolHandler?.armPendingSpringLoads()
       schedulePendingSpringLoadArming()
     }
   }

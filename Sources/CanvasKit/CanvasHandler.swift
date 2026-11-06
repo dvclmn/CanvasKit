@@ -11,7 +11,8 @@ import SwiftUI
 @Observable
 final class CanvasHandler {
 
-  var toolHandler: ToolHandler?
+  /// Absent when the caller supplies no tool configuration.
+  let toolHandler: ToolHandler?
   var pointer: PointerState<ViewportSpace> = .init()
   private var pointerEventSequence: UInt64 = 0
 
@@ -57,10 +58,12 @@ final class CanvasHandler {
     toolSelection: ToolSelection? = nil,
     currentTransform: TransformState = .identity,
   ) {
-    self.toolHandler = .init(
-      configuration: toolConfiguration,
-      selection: toolSelection,
-    )
+    self.toolHandler = toolConfiguration.map { configuration in
+      ToolHandler(
+        configuration: configuration,
+        selection: toolSelection ?? .init(configuration: configuration),
+      )
+    }
     self.currentTransform = currentTransform
   }
 }
@@ -317,7 +320,7 @@ extension CanvasHandler {
   /// The runtime tool used to resolve canvas input right now.
   ///
   /// This includes transient overrides such as Space-held Pan. For the
-  /// committed/base selection only, use `toolHandler.committedTool`.
+  /// committed/base selection only, use `toolHandler?.committedTool`.
   var effectiveTool: any CanvasTool { toolHandler?.effectiveTool ?? SelectTool() }
 
   /// The committed selection synchronised with an optional parent binding.
@@ -328,13 +331,8 @@ extension CanvasHandler {
     get { toolHandler?.selection ?? .default }
     set { toolHandler?.synchroniseCommittedSelection(newValue) }
   }
-  
-  var hasTools: Bool {
-    guard let config = toolHandler?.configuration else {
-      return false
-    }
-    return !config.tools.isEmpty
-  }
+
+  var hasTools: Bool { toolHandler?.tools.isEmpty == false }
 
 }
 
