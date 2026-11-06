@@ -16,15 +16,19 @@ struct ContentView: View {
   @State private var store: AppHandler = .init()
   @State private var transform: TransformState
   @State private var clipping: CanvasClipping
+  @State private var toolSelection: ToolSelection
+
   private let toolConfiguration: ToolConfiguration
 
   init(
     transform: TransformState = .init(),
     toolConfiguration: ToolConfiguration = .default,
+    toolSelection: ToolSelection = .default,
     clipping: CanvasClipping = .clipped,
   ) {
     self._transform = State(initialValue: transform)
     self.toolConfiguration = toolConfiguration
+    self._toolSelection = State(initialValue: toolSelection)
     self._clipping = State(initialValue: clipping)
   }
 
@@ -34,13 +38,14 @@ struct ContentView: View {
       size: Constants.canvasSize,
       transform: $transform,
       toolConfiguration: toolConfiguration,
+      toolSelection: $toolSelection
     ) {
+
       switch store.sampleContent {
         case .image(let sampleImg): SampleImageView(sampleImage: sampleImg)
         case .vectorShapes: VectorShapes()
         case .drawing: Text("Not yet")
       }
-
     } viewportOverlay: {
 
       switch store.sampleContent {
@@ -49,7 +54,6 @@ struct ContentView: View {
       }
     }
     .canvasZoomRange(0.1...20)
-
     .toolPalette(
       isEnabled: true,
       alignment: .topLeading,
@@ -60,20 +64,19 @@ struct ContentView: View {
   }
 }
 
-#if DEBUG
 #Preview {
   @Previewable @State var transform = TransformState(
     translation: .zero,
     scale: 2,
   )
-  @Previewable @State var toolConfiguration = ToolConfiguration()
+  @Previewable @State var toolSelection = ToolSelection(id: .pan)
 
   ContentView(
     transform: transform,
-    toolConfiguration: toolConfiguration,
+    toolConfiguration: .default,
+    toolSelection: toolSelection
   )
 
   .frame(minWidth: 400, minHeight: 500)
 
 }
-#endif
