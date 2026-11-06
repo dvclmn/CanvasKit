@@ -8,9 +8,11 @@
 import SwiftUI
 
 extension UnitPoint {
-  // TODO: This needs work, as does the whole anchor domain
-  package var toAlignment: Alignment {
+  /// Returns an `Alignment` for named `UnitPoint`s.
+  /// Nonstandard points (e.g. `UnitPoint(x: 0.25, y: 0.75)`) return `nil`
+  package var alignment: Alignment? {
     switch self {
+      case .center: .center
       case .top: .top
       case .bottom: .bottom
       case .leading: .leading
@@ -19,7 +21,7 @@ extension UnitPoint {
       case .topTrailing: .topTrailing
       case .bottomLeading: .bottomLeading
       case .bottomTrailing: .bottomTrailing
-      default: .center
+      default: nil
     }
   }
 }

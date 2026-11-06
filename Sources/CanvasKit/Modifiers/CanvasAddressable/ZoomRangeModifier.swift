@@ -24,7 +24,7 @@ extension View {
   public func canvasZoomRange(_ range: ClosedRange<Double>) -> ModifiedContent<Self, ZoomRangeModifier> {
     self.modifier(
       ZoomRangeModifier(
-        range: range.clamped(to: CanvasHandler.Constants.zoomRangeConstrained)
+        range: range.clamped(to: Constants.zoomRangeConstrained)
       )
     )
   }

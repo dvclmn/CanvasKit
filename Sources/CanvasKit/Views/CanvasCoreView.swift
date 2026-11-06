@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CanvasCoreView<Content: View>: View {
-  @Environment(\.canvasAnchor) private var canvasAnchor
+//  @Environment(\.canvasAnchor) private var canvasAnchor
 
   @ViewBuilder var content: () -> Content
 
@@ -20,7 +20,7 @@ struct CanvasCoreView<Content: View>: View {
       .frame(
         maxWidth: .infinity,
         maxHeight: .infinity,
-        alignment: canvasAnchor.toAlignment,
+        alignment: Constants.canvasAlignment,
       )
       .clipped()
       //      .ignoresSafeArea(edges: .top)

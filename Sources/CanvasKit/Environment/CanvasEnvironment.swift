@@ -16,7 +16,7 @@ extension EnvironmentValues {
   @Entry var isShowingToolPalette: Bool = false
 
   /// Anchor point used to lay out artwork within the viewport.
-  @Entry var canvasAnchor: UnitPoint = .center
+//  @Entry var canvasAnchor: UnitPoint = .center
 
 }
 
@@ -57,4 +57,5 @@ extension EnvironmentValues {
 
 extension EnvironmentValues {
   @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
+  @Entry var ignoredSafeEdges: Edge.Set = []
 }

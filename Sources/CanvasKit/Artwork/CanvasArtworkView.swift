@@ -10,7 +10,7 @@ import SwiftUI
 struct CanvasArtwork<Content: View>: View {
   @Environment(CanvasHandler.self) private var store
   @Environment(\.zoomRange) private var zoomRange
-  @Environment(\.canvasAnchor) private var canvasAnchor
+//  @Environment(\.canvasAnchor) private var canvasAnchor
   @Environment(\.explicitCanvasSize) private var explicitCanvasSize
 
   let rounding: Double = 4
@@ -54,7 +54,7 @@ struct CanvasArtwork<Content: View>: View {
     .frame(
       maxWidth: .infinity,
       maxHeight: .infinity,
-      alignment: canvasAnchor.toAlignment,
+      alignment: Constants.canvasAlignment,
     )
   }
 }
