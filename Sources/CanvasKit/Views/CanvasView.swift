@@ -11,6 +11,11 @@ private import ViewTools
 
 public struct CanvasView<Content, ViewportOverlay>: View, CanvasAddressable
 where Content: View, ViewportOverlay: View {
+
+  @Environment(\.toolPaletteConfiguration) private var configuration
+  @Environment(\.isShowingToolPalette) private var isShowingToolPalette
+  @Environment(\.ignoredSafeEdges) private var ignoredSafeEdges
+
   @State private var store: CanvasHandler
 
   /// Populated when the caller owns transform state externally.
@@ -77,11 +82,11 @@ where Content: View, ViewportOverlay: View {
       // don't sit above the tool picker.
       .modifier(InteractionModifiers())
       .overlay { viewportOverlay() }
+
       .canvasPointerStyle(store.pointerStyle)
-      .ignoresSafeArea(.container, edges: .top)
-//      .modifier(ToolPaletteOverlayModifier(hasTools: store.hasTools))
+      .ignoresSafeArea(.container, edges: ignoredSafeEdges)
       .overlay(alignment: configuration.alignment) {
-        if isShowingToolPalette && hasTools {
+        if isShowingToolPalette && store.hasTools {
           CanvasToolPalette()
         }
       }

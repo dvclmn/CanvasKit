@@ -21,7 +21,6 @@ extension View {
   /// The minimum zoom range lower bound is `0.05`;
   /// values less than this will be clamped.
   public func canvasZoomRange(_ range: ClosedRange<Double>) -> some View {
-//  public func canvasZoomRange(_ range: ClosedRange<Double>) -> ModifiedContent<Self, ZoomRangeModifier> {
     self.modifier(
       ZoomRangeModifier(
         range: range.clamped(to: Constants.zoomRangeConstrained)

@@ -19,14 +19,12 @@ struct ToolPaletteEnvironmentModifier: ViewModifier {
 }
 
 extension View {
-//extension View where Self: CanvasAddressable {
   public func toolPalette(
     isEnabled: Bool = true,
     alignment: Alignment = .topLeading,
     width: CGFloat? = nil,
     horizontalPadding: CGFloat? = nil,
   ) -> some View {
-//  ) -> ModifiedContent<Self, ToolPaletteEnvironmentModifier> {
     self.modifier(
       ToolPaletteEnvironmentModifier(
         isShowing: isEnabled,
