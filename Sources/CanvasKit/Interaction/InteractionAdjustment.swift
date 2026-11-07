@@ -5,11 +5,14 @@
 //  Created by Dave Coleman on 8/4/2026.
 //
 
-/// Describes a state change produced by an interaction or tool.
-///
-/// See ``CanvasTool/resolveInteraction(context:currentTransform:)``.
+/// A state update requested in response to a canvas interaction.
+/// Each case identifies the state to update.
 public enum InteractionAdjustment: Sendable {
+
+  /// Updates the canvas transform that positions artwork within the viewport.
   case transform(TransformAdjustment)
+
+  /// Records a tap or hover location in CanvasKit's pointer state.
   case pointer(PointerAdjustment)
 }
 
