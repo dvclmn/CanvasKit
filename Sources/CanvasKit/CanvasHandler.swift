@@ -141,15 +141,15 @@ extension CanvasHandler {
     guard let adjustment else { return nil }
 
     switch adjustment {
-      case .transform(let adjustment):
-        var nextTransform = adjustment.updatedState(currentTransform)
+      case .transform(let update):
+        var nextTransform = update.updatedState(currentTransform)
         nextTransform.scale = nextTransform.scale.clamped(to: zoomRange)
 
         currentTransform = nextTransform
         return nextTransform
 
-      case .pointer(let adjustment):
-        applyPointerStateUpdate(adjustment)
+      case .pointer(let update):
+        applyPointerStateUpdate(update)
         return nil
 
     }
@@ -159,24 +159,16 @@ extension CanvasHandler {
     _ adjustment: PointerStateUpdate
   ) {
     switch adjustment {
-      case .tap(let point):
-        recordTap(at: point)
-
-      case .hover(let point):
-        pointer.hover = point
+      case .tap(let point): recordTap(at: point)
+      case .hover(let point): pointer.hover = point
     }
   }
 
   private func recordPublicPointerInput(from context: InteractionContext) {
     switch context.interaction {
-      case .hover(let location):
-        pointer.hover = location
-
-      case .drag(let payload):
-        recordPublishedDrag(payload, phase: context.phase)
-
-      default:
-        break
+      case .hover(let location): pointer.hover = location
+      case .drag(let payload): recordPublishedDrag(payload, phase: context.phase)
+      default: break
     }
   }
 

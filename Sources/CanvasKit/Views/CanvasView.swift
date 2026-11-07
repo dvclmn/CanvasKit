@@ -78,7 +78,13 @@ where Content: View, ViewportOverlay: View {
       .modifier(InteractionModifiers())
       .overlay { viewportOverlay() }
       .canvasPointerStyle(store.pointerStyle)
-      .modifier(ToolPaletteOverlayModifier(hasTools: store.hasTools))
+      .ignoresSafeArea(.container, edges: .top)
+//      .modifier(ToolPaletteOverlayModifier(hasTools: store.hasTools))
+      .overlay(alignment: configuration.alignment) {
+        if isShowingToolPalette && hasTools {
+          CanvasToolPalette()
+        }
+      }
 
       // Adds canvas transform and mapped pointer values to the Environment (for internal use only)
       .updateTransformEnvironment()

@@ -7,15 +7,14 @@
 
 import SwiftUI
 
-public struct ToolPaletteEnvironmentModifier: ViewModifier {
+struct ToolPaletteEnvironmentModifier: ViewModifier {
 
   let isShowing: Bool
-  //  let alignment: Alignment
   let configuration: ToolPaletteConfiguration
-  public func body(content: Content) -> some View {
+  func body(content: Content) -> some View {
     content
       .environment(\.isShowingToolPalette, isShowing)
-    //      .environment(\.toolPaletteAlignment, alignment)
+      .environment(\.toolPaletteConfiguration, configuration)
   }
 }
 
@@ -26,7 +25,8 @@ extension View {
     alignment: Alignment = .topLeading,
     width: CGFloat? = nil,
     horizontalPadding: CGFloat? = nil,
-  ) -> ModifiedContent<Self, ToolPaletteEnvironmentModifier> {
+  ) -> some View {
+//  ) -> ModifiedContent<Self, ToolPaletteEnvironmentModifier> {
     self.modifier(
       ToolPaletteEnvironmentModifier(
         isShowing: isEnabled,

@@ -23,7 +23,7 @@ public enum TransformStateUpdate: Sendable {
 extension TransformStateUpdate {
 
   /// Creates a new state, based on the transform property that changed
-  public func updatedState(_ current: TransformState) -> TransformState {
+  func updatedState(_ current: TransformState) -> TransformState {
     var new = current
     switch self {
       case .translation(let val): new.translation = val
@@ -33,7 +33,7 @@ extension TransformStateUpdate {
     return new
   }
 
-  public static func zoomAdjustment(
+  static func zoomAdjustment(
     for transform: TransformState,
     by factor: CGFloat,
   ) -> Self {
@@ -41,7 +41,7 @@ extension TransformStateUpdate {
     return .scale(new)
   }
 
-  public static func panAdjustment(
+  static func panAdjustment(
     for transform: TransformState,
     delta: Size<ViewportSpace>,
   ) -> Self {

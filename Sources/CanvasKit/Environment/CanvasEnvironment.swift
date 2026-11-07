@@ -14,9 +14,8 @@ extension EnvironmentValues {
   @Entry var explicitCanvasSize: Size<CanvasSpace>?
 
   @Entry var isShowingToolPalette: Bool = false
-
-  /// Anchor point used to lay out artwork within the viewport.
-//  @Entry var canvasAnchor: UnitPoint = .center
+  @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
+  @Entry var ignoredSafeEdges: Edge.Set = []
 
 }
 
@@ -35,6 +34,7 @@ extension EnvironmentValues {
   @Entry var canvasDragDelivery: PointerEventDelivery<CanvasDragEvent>?
 }
 
+// MARK: - Transform
 extension EnvironmentValues {
 
   @Entry public var panOffset: CGSize = .zero
@@ -53,9 +53,4 @@ extension EnvironmentValues {
     return zoomLevel.clamped(to: zoomRange)
   }
 
-}
-
-extension EnvironmentValues {
-  @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
-  @Entry var ignoredSafeEdges: Edge.Set = []
 }
