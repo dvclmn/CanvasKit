@@ -9,12 +9,12 @@ private import CoreTools
 import SwiftUI
 private import ViewTools
 
-/// Describes one interaction update as it is being processed.
+/// A canvas interaction together with its lifecycle phase, input modifiers,
+/// and any matched tool capability.
 ///
-/// CanvasKit first creates a context containing the physical interaction,
-/// lifecycle phase, and modifiers. Tool routing then attaches the selected
-/// ``matchedCapability`` before calling ``CanvasTool``. This keeps physical
-/// input separate from the semantic ``intent`` assigned by the effective tool.
+/// When CanvasKit finds a matching capability, it sets ``matchedCapability``
+/// before passing the context to the ``CanvasTool``. The tool can then read
+/// ``interaction`` for the physical input and ``intent`` for its resolved meaning.
 public struct InteractionContext: Sendable {
   public let interaction: Interaction
   public let phase: InteractionPhase

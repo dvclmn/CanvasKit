@@ -1,5 +1,5 @@
 //
-//  TransformAdjustment.swift
+//  TransformStateUpdate.swift
 //  CanvasKit
 //
 //  Created by Dave Coleman on 8/4/2026.
@@ -14,13 +14,13 @@ private import ViewTools
 /// Transform adjustments are intentionally phrased as translation, scale, and
 /// rotation rather than pan, zoom, and rotate so they can be produced by
 /// gestures, pointer tools, or app-defined input.
-public enum TransformAdjustment: Sendable {
+public enum TransformStateUpdate: Sendable {
   case translation(Size<ViewportSpace>)
   case scale(Double)
   case rotation(Angle)
 }
 
-extension TransformAdjustment {
+extension TransformStateUpdate {
 
   /// Creates a new state, based on the transform property that changed
   public func updatedState(_ current: TransformState) -> TransformState {
@@ -53,7 +53,7 @@ extension TransformAdjustment {
     for transform: TransformState,
     delta: Size<ViewportSpace>,
     modifiers: EventModifiers,
-  ) -> TransformAdjustment {
+  ) -> TransformStateUpdate {
 
     // If Option is held during a swipe, it is interpreted as zoom, not pan.
     guard modifiers.contains(.option) else {
@@ -69,7 +69,7 @@ extension TransformAdjustment {
   }
 }
 
-extension TransformAdjustment: CustomStringConvertible {
+extension TransformStateUpdate: CustomStringConvertible {
   public var description: String {
     switch self {
       case .translation(let size): "Translation: \(size)"

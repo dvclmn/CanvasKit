@@ -134,7 +134,7 @@ For an active drag, CanvasKit retains the capability chosen at the start. The co
 
 Return `.handled(...)` when the tool requests a CanvasKit-owned pointer or transform adjustment. Return ``ToolResolution/consumed`` when the tool claims the interaction without requesting such a mutation. Return ``ToolResolution/passthrough`` when CanvasKit should continue to its default behaviour.
 
-`.consumed` is especially useful for event-oriented tools. ``SelectTool`` consumes marquee drag input without storing a rectangle through ``PointerAdjustment`` because CanvasKit independently publishes the richer ``CanvasDragEvent`` lifecycle.
+`.consumed` is especially useful for event-oriented tools. ``SelectTool`` consumes marquee drag input without storing a rectangle through ``PointerStateUpdate`` because CanvasKit independently publishes the richer ``CanvasDragEvent`` lifecycle.
 
 ## Pointer style
 

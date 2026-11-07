@@ -67,7 +67,7 @@ extension CanvasInputResolver {
 
 }
 
-// MARK: - Base Adjustment (Tool Use inactive)
+// MARK: - Base Adjustment (no ToolConfiguration supplied)
 extension CanvasInputResolver {
 
   static func defaultResolution(

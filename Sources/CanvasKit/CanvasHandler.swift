@@ -149,14 +149,14 @@ extension CanvasHandler {
         return nextTransform
 
       case .pointer(let adjustment):
-        applyPointerAdjustment(adjustment)
+        applyPointerStateUpdate(adjustment)
         return nil
 
     }
   }
 
-  private func applyPointerAdjustment(
-    _ adjustment: PointerAdjustment
+  private func applyPointerStateUpdate(
+    _ adjustment: PointerStateUpdate
   ) {
     switch adjustment {
       case .tap(let point):
