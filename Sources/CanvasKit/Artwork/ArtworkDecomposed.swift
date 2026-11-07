@@ -39,8 +39,6 @@ extension ArtworkDecomposed {
   @ViewBuilder
   private func SubViews(_ subviews: SubviewsCollection) -> some View {
     ZStack {
-      // These subviews are already resolved by Group. Resolving them again
-      // introduces another container boundary and loses their clipping values.
       ForEach(subviews) { subview in
         switch subview.containerValues.canvasClipping.resolved {
           case .clipped:
@@ -51,8 +49,7 @@ extension ArtworkDecomposed {
           case .dimmed:
             subview
               .canvasFrame(explicitCanvasSize)
-              //                            .border(Color.indigo.opacity(0.3))
-              //              .overlay {
+
               .mask {
                 CanvasDimmingMask(
                   cornerRadius: rounding,
@@ -65,36 +62,10 @@ extension ArtworkDecomposed {
               .canvasFrame(explicitCanvasSize)
         }
       }
-    }
+    } // END zstack
   }
 }
 
-// MARK: -
-
-private struct CanvasSizeFrameModifier: ViewModifier {
-
-  let size: Size<CanvasSpace>?
-  //    let explicitCanvasSize: Size<CanvasSpace>?
-  //  @Environment(\.explicitCanvasSize) private var explicitCanvasSize
-
-  func body(content: Content) -> some View {
-    content
-      .frame(
-        width: size?.width,
-        height: size?.height,
-      )
-    //      .border(Color.mint.opacity(0.3))
-    //      .debugText {
-    //        Labeled("Explicit Canvas Size", value: explicitCanvasSize)
-    //      }
-
-  }
-}
-extension View {
-  fileprivate func canvasFrame(_ size: Size<CanvasSpace>?) -> some View {
-    self.modifier(CanvasSizeFrameModifier(size: size))
-  }
-}
 
 #if DEBUG
 @available(macOS 15.0, iOS 18.0, *)

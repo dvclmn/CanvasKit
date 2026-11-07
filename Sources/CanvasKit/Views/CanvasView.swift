@@ -153,6 +153,7 @@ extension CanvasView {
     self.externalCoordinateSpaceMapper = coordinateSpaceMapper
     self.externalPointerStyle = pointerStyle
     self.externalToolSelection = toolSelection
+
     self._store = State(
       initialValue: .init(
         toolConfiguration: toolConfiguration,

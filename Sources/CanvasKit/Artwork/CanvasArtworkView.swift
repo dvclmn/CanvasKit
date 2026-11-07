@@ -39,7 +39,12 @@ struct CanvasArtwork<Content: View>: View {
     }
 
     // Visual indication of Canvas artwork bounds.
-    .overlay { ArtworkOutline() }
+    .overlay {
+      ArtworkOutline(
+        rounding: unZoomed(rounding),
+        lineWidth: unZoomed(lineWidth)
+      )
+    }
 
     // `CanvasSpace` namespace declared before pan/zoom applied.
     .coordinateSpace(.named(CanvasSpace.canvas))
@@ -61,25 +66,7 @@ struct CanvasArtwork<Content: View>: View {
 
 extension CanvasArtwork {
 
-  @ViewBuilder
-  private func ArtworkOutline() -> some View {
-    RoundedRectangle(cornerRadius: unZoomed(rounding))
-      .fill(.clear)
-      .stroke(
-        .gray.opacity(0.2),
-        lineWidth: unZoomed(lineWidth),
-      )
-      // The goal here is to add just a hint of the canvas artwork's
-      // colour(s) in the stroke, via the material
-      .stroke(
-        .regularMaterial.opacity(0.2),
-        lineWidth: unZoomed(lineWidth),
-      )
-      .allowsHitTesting(false)
-  }
-
   private func unZoomed(_ value: Double) -> Double {
     value.removingZoom(store.currentTransform.scale, across: zoomRange)
   }
-
 }
