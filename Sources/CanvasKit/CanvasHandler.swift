@@ -108,6 +108,11 @@ extension CanvasHandler {
       adjustment,
       zoomRange: zoomRange,
     )
+    if let committedTransform {
+      CanvasInteractionTrace.record(
+        "transform committed: \(context.interaction.kind), \(context.phase), translation=\(committedTransform.translation.cgSize), scale=\(committedTransform.scale)"
+      )
+    }
 
     recordPublicPointerInput(from: context)
     return committedTransform

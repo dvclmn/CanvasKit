@@ -19,6 +19,9 @@ struct CanvasArtwork<Content: View>: View {
   @ViewBuilder var content: () -> Content
 
   var body: some View {
+    let _ = CanvasInteractionTrace.record(
+      "artwork body: translation=\(store.currentTransform.translation.cgSize), scale=\(store.currentTransform.scale)"
+    )
 
     ArtworkDecomposed(
       rounding: unZoomed(rounding),
@@ -35,6 +38,7 @@ struct CanvasArtwork<Content: View>: View {
         explicitCanvasSize: explicitCanvasSize,
       )
     } action: { geometry in
+      CanvasInteractionTrace.record("artwork geometry: frame=\(geometry.frame.cgRect)")
       store.updateArtworkGeometry(geometry)
     }
 

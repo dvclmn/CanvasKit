@@ -51,7 +51,9 @@ struct PointerDragModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .gesture(dragGesture, isEnabled: isEnabled)
+      // Once the drag reaches its minimum distance, let it take precedence
+      // over gestures already attached to the content, including canvas taps.
+      .highPriorityGesture(dragGesture, isEnabled: isEnabled)
       .drawMarqueeRect(
         marqueeRect?.cgRect,
         colour: marqueeColour,
@@ -87,6 +89,9 @@ extension PointerDragModifier {
     )
     .onChanged { gestureValue in
       let phase: InteractionPhase = dragState.isActive ? .changed : .began
+      CanvasInteractionTrace.record(
+        "drag input: \(phase), translation=\(gestureValue.translation), sampleTime=\(gestureValue.time.timeIntervalSinceReferenceDate)"
+      )
       let payload = dragState.update(gestureValue)
       if showsMarquee, case .rect(let from, let current) = payload {
         marqueeRect = Rect<ViewportSpace>(from: from, to: current)
@@ -94,6 +99,9 @@ extension PointerDragModifier {
       didUpdatePayload(payload, phase)
     }
     .onEnded { gestureValue in
+      CanvasInteractionTrace.record(
+        "drag input: ended, translation=\(gestureValue.translation), sampleTime=\(gestureValue.time.timeIntervalSinceReferenceDate)"
+      )
       guard dragState.isActive else { return }
       let payload = dragState.update(gestureValue)
       didUpdatePayload(payload, .ended)
