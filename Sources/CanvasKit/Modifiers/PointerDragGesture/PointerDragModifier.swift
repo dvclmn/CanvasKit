@@ -89,9 +89,6 @@ extension PointerDragModifier {
     )
     .onChanged { gestureValue in
       let phase: InteractionPhase = dragState.isActive ? .changed : .began
-      CanvasInteractionTrace.record(
-        "drag input: \(phase), translation=\(gestureValue.translation), sampleTime=\(gestureValue.time.timeIntervalSinceReferenceDate)"
-      )
       let payload = dragState.update(gestureValue)
       if showsMarquee, case .rect(let from, let current) = payload {
         marqueeRect = Rect<ViewportSpace>(from: from, to: current)
@@ -99,9 +96,6 @@ extension PointerDragModifier {
       didUpdatePayload(payload, phase)
     }
     .onEnded { gestureValue in
-      CanvasInteractionTrace.record(
-        "drag input: ended, translation=\(gestureValue.translation), sampleTime=\(gestureValue.time.timeIntervalSinceReferenceDate)"
-      )
       guard dragState.isActive else { return }
       let payload = dragState.update(gestureValue)
       didUpdatePayload(payload, .ended)
