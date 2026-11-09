@@ -8,14 +8,11 @@
 private import CoreTools
 import SwiftUI
 
+// MARK: - General
 extension EnvironmentValues {
   /// A concrete canvas size, if passed by the caller. Otherwise the canvas size
   /// comes from the artwork's measured local layout extent.
   @Entry var explicitCanvasSize: Size<CanvasSpace>?
-
-  @Entry var isShowingToolPalette: Bool = false
-  @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
-  
   @Entry var ignoredSafeEdges: Edge.Set = []
 
 }
@@ -29,6 +26,9 @@ extension EnvironmentValues {
   /// Read this from canvas content or a viewport overlay to gate custom input
   /// capture. Use ``ToolSelection`` for the parent-owned committed selection.
   @Entry public var canvasEffectiveToolID: CanvasToolID? = nil
+
+  @Entry var isShowingToolPalette: Bool = false
+  @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
 }
 
 // MARK: - Canvas Events
