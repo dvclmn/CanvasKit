@@ -32,17 +32,10 @@ struct CanvasToolPalette: View {
 
     }  // END main vstack
     .buttonStyle(.toolButton(width: effectiveWidth))
-    .labelStyle(.iconOnly)
     .padding(.vertical, configuration.paddingH)
     .padding(.horizontal, configuration.paddingH)
     .frame(width: configuration.width)
     .glassEffectCompatible(configuration.glass, in: .capsule)
-    //    .depthShadow(
-    //      opacity: 0.3,
-    //      radius: 20,
-    //      distanceY: 10,
-    //      depthIntensity: 0,
-    //    )
 
     // Padding seperating Tools from edge of the app window
     .padding()
@@ -52,9 +45,7 @@ struct CanvasToolPalette: View {
 
 extension CanvasToolPalette {
 
-  private var effectiveWidth: CGFloat {
-    configuration.width - (configuration.paddingH * 2)
-  }
+  
 
   @ViewBuilder
   private func MainTools(_ toolHandler: ToolHandler) -> some View {

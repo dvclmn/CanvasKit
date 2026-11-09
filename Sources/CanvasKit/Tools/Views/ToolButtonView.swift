@@ -9,9 +9,9 @@ import SwiftUI
 
 struct ToolButtonView: View {
 
-  let toolHandler: ToolHandler
-  let tool: any CanvasTool
-  let toolbarWidth: CGFloat
+//  let toolHandler: ToolHandler
+  
+//  let toolbarWidth: CGFloat
 
   var body: some View {
 
@@ -19,7 +19,8 @@ struct ToolButtonView: View {
       toolHandler.setCommittedTool(id: tool.id)
     } label: {
       Label(tool.name, systemImage: tool.icon)
-        .foregroundStyle(toolForegroundColour(for: tool))
+        .foregroundStyle(.primary)
+      
 
       //              .opacity(isToolActive(tool) ? 1 : 0.5)
       //        .frame(width: toolbarWidth, height: toolbarWidth)
@@ -46,8 +47,7 @@ extension ToolButtonView {
     toolHandler.isActive(id: tool.id)
   }
 
-  // TODO: These feel like debug colours, need attention
-  func toolForegroundColour(for tool: any CanvasTool) -> Color {
+  func toolDebugForegroundColour(for tool: any CanvasTool) -> Color {
     switch toolHandler.activationStatus(for: tool.id) {
       case .nonCommittingHold: .blue
       case .heldPendingCommitOrRelease: .orange

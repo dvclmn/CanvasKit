@@ -8,12 +8,13 @@
 import SwiftUI
 private import ViewTools
 
-extension ButtonStyle where Self == ToolButton {
-  static func toolButton(width: CGFloat) -> Self { Self(width: width) }
+extension ButtonStyle where Self == ToolButtonStyle {
+  static func style(for tool: any CanvasTool) -> Self { Self(tool: tool) }
 }
 
-struct ToolButton: ButtonStyle {
+struct ToolButtonStyle: ButtonStyle {
   @Environment(\.isEmphasised) private var isEmphasised
+  @Environment(\.toolPaletteConfiguration) private var toolPaletteConfiguration
   //  @Environment(\.strokeConfig) private var strokeConfig
   //  @Environment(\.isInControlGroup) private var isInControlGroup
   //  @Environment(\.isEnabled) private var isEnabled
@@ -21,26 +22,35 @@ struct ToolButton: ButtonStyle {
   //  @Environment(\.isBackgroundHidden) private var isBackgroundHidden
   
 //  public init() {}
-  
+
+  let tool: any CanvasTool
+
   // Tool button is square, just one length needed
-  let width: CGFloat
+//  let width: CGFloat
   
   func makeBody(configuration: Configuration) -> some View {
 
     configuration.label
-      .symbolVariant(.fill)
+      .symbolVariant(isEmphasised ? .fill : .none)
       .symbolRenderingMode(.hierarchical)
-      .frame(width: width, height: width)
+      .frame(width: effectiveWidth, height: effectiveWidth)
       .background {
         if isEmphasised {
           Capsule()
-//            .fill(TintShapeStyle())
+          //            .fill(TintShapeStyle())
           //            RoundedRectangle(cornerRadius: 5)
           //              .fill(.quaternary)
         }
       }
       .contentShape(.capsule)
-//      .tint(.gray)
-//      .border(Color.green.opacity(0.3))
+      .labelStyle(.iconOnly)
+    //      .tint(.gray)
+    //      .border(Color.green.opacity(0.3))
+  }
+}
+
+extension ToolButtonStyle {
+  private var effectiveWidth: CGFloat {
+    toolPaletteConfiguration.width - (toolPaletteConfiguration.paddingH * 2)
   }
 }
