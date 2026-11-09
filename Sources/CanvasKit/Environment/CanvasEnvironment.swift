@@ -15,8 +15,20 @@ extension EnvironmentValues {
 
   @Entry var isShowingToolPalette: Bool = false
   @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
+  
   @Entry var ignoredSafeEdges: Edge.Set = []
 
+}
+
+// MARK: - Tools
+extension EnvironmentValues {
+
+  /// The tool currently resolving input in the nearest ``CanvasView``, including
+  /// key-held overrides. `nil` outside a canvas; Select for a canvas without tools.
+  ///
+  /// Read this from canvas content or a viewport overlay to gate custom input
+  /// capture. Use ``ToolSelection`` for the parent-owned committed selection.
+  @Entry public var canvasEffectiveToolID: CanvasToolID? = nil
 }
 
 // MARK: - Canvas Events

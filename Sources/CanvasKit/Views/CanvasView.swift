@@ -139,6 +139,7 @@ where Content: View, ViewportOverlay: View {
 
       .environment(\.explicitCanvasSize, explicitCanvasSize)
       .environment(\.canvasInteractionActivity, store.canvasInteractionActivity)
+      .environment(\.canvasEffectiveToolID, store.effectiveTool.id)
       .environment(store)
 
       .onDisappear {

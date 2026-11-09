@@ -51,7 +51,7 @@ The binding has four explicit ownership rules:
 3. Key-held and spring-loaded overrides remain internal runtime state. They change the tool used to resolve input but never rewrite `ToolSelection`.
 4. If the parent changes selection during an override, that override remains effective until release and then reveals the new committed tool.
 
-With no `toolConfiguration`, Select is CanvasKit's only valid fallback selection. The binding reports committed selection only; external presentation of the currently effective transient tool is intentionally not part of this first-pass surface.
+With no `toolConfiguration`, Select is CanvasKit's only valid fallback selection. The binding reports committed selection only; canvas content and viewport overlays can read `EnvironmentValues.canvasEffectiveToolID` for the currently effective tool, including transient overrides.
 
 ## Custom tools
 
@@ -141,3 +141,9 @@ Return `.handled(...)` when the tool requests a CanvasKit-owned pointer or trans
 Tools return ``CanvasPointerStyle`` rather than SwiftUI's native `PointerStyle`. That keeps the public tool API available to CanvasKit's supported platform range while still allowing CanvasKit to apply native pointer styles where the operating system supports them.
 
 On macOS 15 and later, ``CanvasView`` maps the resolved ``CanvasPointerStyle`` to SwiftUI's native pointer style support. On macOS 14, SwiftUI does not expose that API, so CanvasKit leaves cursor mutation to the app. Pass a `pointerStyle` binding to ``CanvasView`` if the app needs to bridge the semantic style into its own AppKit compatibility layer.
+
+## Custom input capture
+
+Read `@Environment(\.canvasEffectiveToolID)` in a child view supplied as canvas content or a viewport overlay when an app supplies input through another system, such as trackpad touch capture. Enable that input only while the effective ID matches the custom tool. Reading only `ToolSelection.committedToolID` would leave drawing enabled during a Space-held Pan override and would miss a temporarily held Brush shortcut.
+
+The environment value is `nil` outside a canvas and `.select` in a canvas without a tool catalogue. It is an observation of runtime state, not a second selection binding. The parent of `CanvasView` does not receive it; extract the input overlay into a child view so its environment lookup occurs inside the canvas. Finish or cancel outstanding input when capture is disabled, because a removed capture view may no longer deliver terminal events.
