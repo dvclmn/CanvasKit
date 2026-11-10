@@ -36,7 +36,17 @@ struct ToolPaletteButtonStyle: ButtonStyle {
     configuration.label
       .symbolVariant(isEmphasised ? .fill : .none)
       .symbolRenderingMode(.hierarchical)
+
       .frame(width: effectiveWidth, height: effectiveWidth)
+      .background {
+        if isEmphasised {
+          Capsule()
+          //            .fill(TintShapeStyle())
+          //            RoundedRectangle(cornerRadius: 5)
+          //              .fill(.quaternary)
+        }
+      }
+      .contentShape(.capsule)
 
       .labelStyle(.iconOnly)
     //      .tint(.gray)

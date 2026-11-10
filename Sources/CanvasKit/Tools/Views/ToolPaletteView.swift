@@ -59,17 +59,10 @@ extension CanvasToolPalette {
           Label(tool.name, systemImage: tool.icon)
             .foregroundStyle(.primary)
             .opacity(isActive ? 1.0 : 0.8)
-            .background {
-              if isActive {
-                Capsule()
-                //            .fill(TintShapeStyle())
-                //            RoundedRectangle(cornerRadius: 5)
-                //              .fill(.quaternary)
-              }
-            }
-            .contentShape(.capsule)
+
         }
         .help(tool.name)
+        .environment(\.isEmphasised, isActive)
       }
     }  // END vstack
   }
