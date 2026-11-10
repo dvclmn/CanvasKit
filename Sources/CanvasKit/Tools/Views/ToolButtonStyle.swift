@@ -8,11 +8,14 @@
 import SwiftUI
 private import ViewTools
 
-extension ButtonStyle where Self == ToolButtonStyle {
-  static func style(for tool: any CanvasTool) -> Self { Self(tool: tool) }
+extension ButtonStyle where Self == ToolPaletteButtonStyle {
+//  static func toolStyle() -> Self { Self(tool: tool) }
+  static var toolStyle: Self { .init() }
 }
 
-struct ToolButtonStyle: ButtonStyle {
+// Maybe be applied to a specific `CanvasTool`, or other items such as
+// Zoom to fit etc.
+struct ToolPaletteButtonStyle: ButtonStyle {
   @Environment(\.isEmphasised) private var isEmphasised
   @Environment(\.toolPaletteConfiguration) private var toolPaletteConfiguration
   //  @Environment(\.strokeConfig) private var strokeConfig
@@ -23,7 +26,7 @@ struct ToolButtonStyle: ButtonStyle {
   
 //  public init() {}
 
-  let tool: any CanvasTool
+//  let tool: any CanvasTool
 
   // Tool button is square, just one length needed
 //  let width: CGFloat
@@ -34,22 +37,14 @@ struct ToolButtonStyle: ButtonStyle {
       .symbolVariant(isEmphasised ? .fill : .none)
       .symbolRenderingMode(.hierarchical)
       .frame(width: effectiveWidth, height: effectiveWidth)
-      .background {
-        if isEmphasised {
-          Capsule()
-          //            .fill(TintShapeStyle())
-          //            RoundedRectangle(cornerRadius: 5)
-          //              .fill(.quaternary)
-        }
-      }
-      .contentShape(.capsule)
+
       .labelStyle(.iconOnly)
     //      .tint(.gray)
     //      .border(Color.green.opacity(0.3))
   }
 }
 
-extension ToolButtonStyle {
+extension ToolPaletteButtonStyle {
   private var effectiveWidth: CGFloat {
     toolPaletteConfiguration.width - (toolPaletteConfiguration.paddingH * 2)
   }

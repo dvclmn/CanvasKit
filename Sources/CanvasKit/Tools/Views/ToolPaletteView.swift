@@ -31,10 +31,11 @@ struct CanvasToolPalette: View {
       }
 
     }  // END main vstack
-    .buttonStyle(.toolButton(width: effectiveWidth))
+
     .padding(.vertical, configuration.paddingH)
     .padding(.horizontal, configuration.paddingH)
     .frame(width: configuration.width)
+    .buttonStyle(.toolStyle)
     .glassEffectCompatible(configuration.glass, in: .capsule)
 
     // Padding seperating Tools from edge of the app window
@@ -45,17 +46,30 @@ struct CanvasToolPalette: View {
 
 extension CanvasToolPalette {
 
-  
-
   @ViewBuilder
   private func MainTools(_ toolHandler: ToolHandler) -> some View {
     VStack(spacing: 0) {
       ForEach(toolHandler.tools, id: \.id) { tool in
-        ToolButtonView(
-          toolHandler: toolHandler,
-          tool: tool,
-          toolbarWidth: effectiveWidth,
-        )
+
+        let isActive: Bool = toolHandler.isActive(id: tool.id)
+
+        Button {
+          toolHandler.setCommittedTool(id: tool.id)
+        } label: {
+          Label(tool.name, systemImage: tool.icon)
+            .foregroundStyle(.primary)
+            .opacity(isActive ? 1.0 : 0.8)
+            .background {
+              if isActive {
+                Capsule()
+                //            .fill(TintShapeStyle())
+                //            RoundedRectangle(cornerRadius: 5)
+                //              .fill(.quaternary)
+              }
+            }
+            .contentShape(.capsule)
+        }
+        .help(tool.name)
       }
     }  // END vstack
   }
