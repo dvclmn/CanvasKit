@@ -86,7 +86,7 @@ where Content: View, ViewportOverlay: View {
       .canvasPointerStyle(store.pointerStyle)
       .ignoresSafeArea(.container, edges: ignoredSafeEdges)
       .overlay(alignment: configuration.alignment) {
-        if isShowingToolPalette && store.hasTools {
+        if isShowingToolPalette && store.hasToolPaletteContent {
           CanvasToolPalette()
         }
       }

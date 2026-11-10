@@ -14,20 +14,24 @@ struct CanvasToolPalette: View {
 
   var body: some View {
 
-    VStack(spacing: 4) {
+    VStack(spacing: 0) {
 
-      if let toolHandler = store.toolHandler, !toolHandler.tools.isEmpty {
-        MainTools(toolHandler)
-        Divider()
-      }
-
-      Button {
-        store.currentTransform.scale = 1.0
-        store.currentTransform.translation = .zero
-
-      } label: {
-        Label("Re-centre artwork", systemImage: "viewfinder")
-          .opacity(0.7)
+      if let toolHandler = store.toolHandler {
+        ForEach(Array(toolHandler.configuration.paletteItems.enumerated()), id: \.offset) { _, item in
+          switch item {
+            case .tool(let id):
+              if let tool = toolHandler.registeredTool(for: id) {
+                ToolButton(tool, handler: toolHandler)
+              }
+            case .divider:
+              Divider()
+                .padding(.vertical, 4)
+            case .spacer(let minLength):
+              Spacer(minLength: minLength)
+            case .action(let action):
+              ActionButton(action)
+          }
+        }
       }
 
     }  // END main vstack
@@ -38,7 +42,7 @@ struct CanvasToolPalette: View {
     .buttonStyle(.toolStyle)
     .glassEffectCompatible(configuration.glass, in: .capsule)
 
-    // Padding seperating Tools from edge of the app window
+    // Padding separating tools from the edge of the app window
     .padding()
     .font(.title2)
   }
@@ -46,24 +50,32 @@ struct CanvasToolPalette: View {
 
 extension CanvasToolPalette {
 
+  private func ToolButton(_ tool: any CanvasTool, handler: ToolHandler) -> some View {
+    let isActive = handler.isActive(id: tool.id)
+
+    return Button {
+      handler.setCommittedTool(id: tool.id)
+    } label: {
+      Label(tool.name, systemImage: tool.icon)
+        .foregroundStyle(.primary)
+        .opacity(isActive ? 1.0 : 0.8)
+    }
+    .help(tool.name)
+    .environment(\.isEmphasised, isActive)
+  }
+
   @ViewBuilder
-  private func MainTools(_ toolHandler: ToolHandler) -> some View {
-    VStack(spacing: 0) {
-      ForEach(toolHandler.tools, id: \.id) { tool in
-
-        let isActive: Bool = toolHandler.isActive(id: tool.id)
-
+  private func ActionButton(_ action: ToolPaletteAction) -> some View {
+    switch action {
+      case .resetZoomAndPan:
         Button {
-          toolHandler.setCommittedTool(id: tool.id)
+          store.currentTransform.scale = 1.0
+          store.currentTransform.translation = .zero
         } label: {
-          Label(tool.name, systemImage: tool.icon)
-            .foregroundStyle(.primary)
-            .opacity(isActive ? 1.0 : 0.8)
-
+          Label("Re-centre artwork", systemImage: "viewfinder")
+            .opacity(0.7)
         }
-        .help(tool.name)
-        .environment(\.isEmphasised, isActive)
-      }
-    }  // END vstack
+        .help("Reset zoom and pan")
+    }
   }
 }

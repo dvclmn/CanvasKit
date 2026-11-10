@@ -10,9 +10,9 @@ import SwiftUI
 
 /// Durable, value-type tool catalogue for app code.
 ///
-/// This owns the registered tools, keyboard bindings, and spring-load timing
-/// policy. Keep this in app state if you want the tool setup to be persisted
-/// or edited.
+/// This owns the registered tools, palette layout, keyboard bindings, and
+/// spring-load timing policy. Keep this in app state if you want the tool setup
+/// to be persisted or edited.
 ///
 /// `ToolConfiguration` deliberately does not know about transient runtime state
 /// such as the committed selection or a Space-held Pan override. For the
@@ -28,6 +28,15 @@ public struct ToolConfiguration: Sendable {
   /// The registered tools, ordered by the app's chosen preference.
   /// The first tool in the list is treated as the default tool.
   public var tools: [any CanvasTool]
+
+  /// An explicit presentation order, or `nil` for the standard palette.
+  ///
+  /// The standard palette follows `tools`, then adds a divider and reset action.
+  /// An explicit layout can omit registered tools (leaving them available to
+  /// shortcuts). Catalogue mutations do not rewrite an explicit layout: update
+  /// this property to show newly registered tools or change their positions.
+  /// Set it to `[]` to hide all items, or `nil` to restore the standard layout.
+  public var paletteLayout: [ToolPaletteItem]? = nil
 
   /// The key-to-tool mapping list.
   public var bindings: [ToolBinding]

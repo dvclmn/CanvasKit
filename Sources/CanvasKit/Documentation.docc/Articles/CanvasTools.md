@@ -10,7 +10,7 @@ CanvasKit includes three tools:
 
 ## Configuration
 
-``ToolConfiguration`` is the durable value that describes the available tools, keyboard bindings, and spring-load timing. CanvasKit captures it when a ``CanvasView`` establishes its internal handler; later changes to the initialiser argument do not reconfigure an existing view identity in this first-pass API.
+``ToolConfiguration`` is the durable value that describes the available tools, palette layout, keyboard bindings, and spring-load timing. CanvasKit captures it when a ``CanvasView`` establishes its internal handler; later changes to the initialiser argument do not reconfigure an existing view identity in this first-pass API.
 
 ```swift
 let configuration = ToolConfiguration.default
@@ -24,9 +24,64 @@ CanvasView(
 .toolPalette()
 ```
 
-Omitting `toolConfiguration` leaves the canvas without a tool runtime: Select still provides fallback input handling, but there are no tool shortcuts or palette. Supplying a configuration creates the internal handler with a non-optional catalogue and committed selection. Without a selection binding, the first registered tool becomes the initial selection. An empty catalogue also falls back to Select and exposes no tool shortcuts or palette.
+Omitting `toolConfiguration` leaves the canvas without a tool runtime: Select still provides fallback input handling, but there are no tool shortcuts or palette. Supplying a configuration creates the internal handler with a non-optional catalogue and committed selection. Without a selection binding, the first registered tool becomes the initial selection. An empty catalogue also falls back to Select and exposes no tool shortcuts; its palette is hidden unless an explicit layout includes an action.
 
 By default, `V`, `H`, and `Z` are sticky shortcuts for Select, Pan, and Zoom. Space is a hold shortcut that temporarily spring-loads Pan while the key is held.
+
+## Declaring a palette with a builder
+
+Use ``ToolsBuilder`` to initialise the catalogue and its presentation together. ``Tools`` is a type alias for ``ToolConfiguration``, so `Tools { ... }` and `ToolConfiguration { ... }` create the same value. No immediately invoked outer closure is needed.
+
+For an app-defined `BrushTool`, start with the built-in group:
+
+```swift
+let toolConfiguration = Tools {
+  DefaultTools()
+  Divider()
+  BrushTool()
+  Divider()
+  ResetZoomAndPan()
+
+  ToolBinding(.init("b", modifiers: []), target: .brush, mode: .sticky)
+}
+```
+
+Or place every tool individually:
+
+```swift
+let toolConfiguration = Tools {
+  SelectTool()
+  BrushTool()
+  Divider()
+  PanTool()
+  ZoomTool()
+  Divider()
+  ResetZoomAndPan()
+
+  ToolBinding(.init("b", modifiers: []), target: .brush, mode: .sticky)
+}
+```
+
+Each tool expression both registers the tool and inserts its button at that position. The first registered tool is the initial selection. Repeated tool IDs keep the first position and use the final tool value, allowing `DefaultTools()` followed by `SelectTool(showsMarquee: false)` to customise Select in place.
+
+The builder accepts these entries:
+
+| Entry | Effect |
+| --- | --- |
+| Any `CanvasTool` | Registers a selectable tool and places its button. |
+| `DefaultTools()` | Inserts Select, Pan and Zoom, in that order. |
+| SwiftUI `Divider()` | Separates groups of controls. |
+| SwiftUI `Spacer(minLength:)` | Adds flexible vertical space in the palette, preserving the optional minimum length. A spacer can expand the palette to the available height. |
+| `ResetZoomAndPan()` | Adds the existing viewfinder button: resets scale to 100% and translation to zero, preserving rotation and tool selection. It does not zoom to fit. |
+| `ToolBinding(...)` | Appends a keyboard binding without adding a visible item. |
+
+The builder describes the entire palette: no separator or reset button is appended automatically. Existing `.default`, `.defaults(registering:)` and array-based initialisers retain their standard palette, including the final reset button. Default keyboard bindings are retained by both styles of initialiser; bindings targeting absent tools remain inactive. Pass `Tools(bindings: []) { ... }` to supply only the bindings declared in the body. Body bindings are appended, so earlier bindings still win equal-precedence shortcut conflicts.
+
+`if`, `if`/`else`, availability checks and `for` loops are supported. A helper annotated `@ToolsBuilder` can return ``ToolContent`` to compose reusable groups. `Divider` and `Spacer` are interpreted as layout descriptions; arbitrary SwiftUI views and view modifiers are not accepted in this first pass.
+
+``ToolPicker`` uses the same tool order and passes dividers to the native SwiftUI picker. The chosen picker style determines whether separators are visible. It omits spacers and action buttons, and removes leading, trailing and repeated separators from that selection-only layout. Use the palette for commands such as reset, which must not become selectable tool values.
+
+For app-owned palettes, read ``ToolConfiguration/paletteItems`` and resolve each `.tool(id)` using ``ToolConfiguration/registeredTool(for:)``. The value-only layout keeps configuration independent of view storage and runtime selection. ``ToolConfiguration/paletteLayout`` is `nil` for the standard layout, or an explicit array for builder configurations. An explicit layout remains independent of later catalogue mutations: registering another tool makes it available to shortcuts, but displaying it requires adding its ID to the layout. Missing tool IDs and repeated tool entries are filtered when resolving `paletteItems`; intentional separators and actions remain. Set `paletteLayout` to `nil` to restore the standard layout, or `[]` to hide all palette items. These mutations affect the configuration value; they do not reconfigure an existing `CanvasView` identity.
 
 ## Parent-owned committed selection
 

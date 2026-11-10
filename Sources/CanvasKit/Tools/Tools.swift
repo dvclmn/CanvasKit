@@ -5,9 +5,9 @@
 //  Created by Dave Coleman on 9/5/2026.
 //
 
-/// Compatibility name for the tool catalogue value.
+/// A concise name for the tool configuration value, including builder syntax.
 ///
-/// Prefer ``ToolConfiguration`` in new code; it makes the boundary clearer:
-/// configuration describes the tools a canvas supports, while `ToolHandler`
-/// owns runtime selection and key-held overrides.
+/// `Tools { SelectTool(); PanTool(); ZoomTool() }` creates a
+/// ``ToolConfiguration`` directly. Configuration describes the supported tools
+/// and palette layout; the internal handler owns runtime selection and overrides.
 public typealias Tools = ToolConfiguration

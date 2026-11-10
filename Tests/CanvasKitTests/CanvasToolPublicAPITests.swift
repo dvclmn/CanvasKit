@@ -11,6 +11,26 @@ import Testing
 
 struct CanvasToolPublicAPITests {
 
+  @Test func appDefinedToolCanBeRegisteredAndLaidOutWithBuilder() {
+    let configuration: ToolConfiguration = Tools {
+      SelectTool()
+      PublicTool()
+      Divider()
+      PanTool()
+      ZoomTool()
+      Spacer(minLength: 8)
+      ResetZoomAndPan()
+      ToolBinding(.init("b", modifiers: []), target: "public-tool", mode: .sticky)
+    }
+
+    #expect(configuration.tools.map(\.id) == [.select, "public-tool", .pan, .zoom])
+    #expect(configuration.paletteItems == [
+      .tool(.select), .tool("public-tool"), .divider, .tool(.pan), .tool(.zoom),
+      .spacer(minLength: 8), .action(.resetZoomAndPan),
+    ])
+    #expect(configuration.shortcut(for: "public-tool") == KeyboardShortcut("b", modifiers: []))
+  }
+
   @Test func appDefinedToolCanInspectInteractionContext() {
     let tool = PublicTool()
     let context = InteractionContext(

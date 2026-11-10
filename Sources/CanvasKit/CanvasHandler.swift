@@ -326,6 +326,10 @@ extension CanvasHandler {
 
   var hasTools: Bool { toolHandler?.tools.isEmpty == false }
 
+  var hasToolPaletteContent: Bool {
+    toolHandler?.configuration.hasPaletteContent == true
+  }
+
 }
 
 extension CanvasHandler {

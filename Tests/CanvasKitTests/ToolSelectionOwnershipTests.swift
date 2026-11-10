@@ -136,6 +136,7 @@ struct ToolSelectionOwnershipTests {
 
     #expect(handler.toolHandler == nil)
     #expect(!handler.hasTools)
+    #expect(!handler.hasToolPaletteContent)
     #expect(handler.effectiveTool.id == .select)
     #expect(handler.committedToolSelection == .default)
 
@@ -153,6 +154,7 @@ struct ToolSelectionOwnershipTests {
     let tools = try #require(handler.toolHandler)
 
     #expect(!handler.hasTools)
+    #expect(!handler.hasToolPaletteContent)
     #expect(tools.selection == .default)
     #expect(tools.committedTool == nil)
     #expect(tools.effectiveToolID == .select)
@@ -171,6 +173,21 @@ struct ToolSelectionOwnershipTests {
 
     #expect(tools.selection == ToolSelection(id: .zoom))
     #expect(tools.effectiveToolID == .zoom)
+  }
+
+  @Test func actionOnlyPalettePreservesFallbackSelectionWithoutToolShortcuts() throws {
+    let handler = CanvasHandler(
+      toolConfiguration: Tools {
+        ResetZoomAndPan()
+      }
+    )
+    let tools = try #require(handler.toolHandler)
+
+    #expect(handler.hasToolPaletteContent)
+    #expect(!handler.hasTools)
+    #expect(handler.committedToolSelection == .default)
+    #expect(handler.effectiveTool.id == .select)
+    #expect(tools.keysToWatch.isEmpty)
   }
 
 }
