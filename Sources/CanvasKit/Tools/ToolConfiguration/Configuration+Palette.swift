@@ -17,7 +17,7 @@ extension ToolConfiguration {
       layout = paletteLayout
     } else {
       guard !tools.isEmpty else { return [] }
-      layout = tools.map { .tool($0.id) } + [.divider, .action(.resetZoomAndPan)]
+      layout = defaultPaletteLayout()
     }
 
     var seen: Set<CanvasToolID> = []
@@ -25,6 +25,10 @@ extension ToolConfiguration {
       guard case .tool(let id) = item else { return true }
       return containsTool(id) && seen.insert(id).inserted
     }
+  }
+
+  private func defaultPaletteLayout() -> [ToolPaletteItem] {
+    tools.map { .tool($0.id) } + [.divider, .action(.resetZoomAndPan)]
   }
 
   /// A selection-only projection: omit actions and spacers, then remove

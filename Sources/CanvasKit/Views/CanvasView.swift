@@ -14,7 +14,6 @@ where Content: View, ViewportOverlay: View {
 
   @Environment(\.toolPaletteConfiguration) private var configuration
   @Environment(\.isShowingToolPalette) private var isShowingToolPalette
-  @Environment(\.ignoredSafeEdges) private var ignoredSafeEdges
 
   @State private var store: CanvasHandler
 
@@ -84,7 +83,8 @@ where Content: View, ViewportOverlay: View {
       .overlay { viewportOverlay() }
 
       .canvasPointerStyle(store.pointerStyle)
-      .ignoresSafeArea(.container, edges: ignoredSafeEdges)
+      // Artwork geometry, gestures and overlays share the safe viewport origin.
+      .coordinateSpace(.named(ViewportSpace.viewport))
       .overlay(alignment: configuration.alignment) {
         if isShowingToolPalette && store.hasToolPaletteContent {
           CanvasToolPalette()

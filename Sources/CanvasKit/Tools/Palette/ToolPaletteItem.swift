@@ -15,13 +15,6 @@ public enum ToolPaletteItem: Sendable, Equatable {
   case action(ToolPaletteAction)
 }
 
-/// Commands that act on the canvas without becoming the selected tool.
-public enum ToolPaletteAction: Sendable, Equatable {
-  /// Restores 100% scale and zero translation, preserving rotation.
-  /// This does not calculate a scale that fits the artwork into the viewport.
-  case resetZoomAndPan
-}
-
 /// Inserts Select, Pan and Zoom at this position in a ``ToolsBuilder``.
 public struct DefaultTools: Sendable {
   public init() {}

@@ -26,8 +26,10 @@ struct CanvasToolPalette: View {
             case .divider:
               Divider()
                 .padding(.vertical, 4)
+
             case .spacer(let minLength):
               Spacer(minLength: minLength)
+
             case .action(let action):
               ActionButton(action)
           }
