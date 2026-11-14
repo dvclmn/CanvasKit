@@ -2,15 +2,27 @@
 
 CanvasKit provides multiple ways to adjust zoom, supporting gestures and tools for smooth, predictable scaling. This article explains each supported zoom interaction and how zoom values are managed.
 
-CanvasKit has three current zoom paths:
+CanvasKit has three gesture and tool zoom paths:
 
 - Pinch gestures.
 - Option-swipe gestures.
 - The built-in ``ZoomTool``.
 
-All committed zoom values are clamped to the current `zoomRange`.
+These input paths clamp committed zoom values to the current `zoomRange`. Direct writes to ``TransformState/scale`` bypass that clamp.
 
 ## Programmatic transforms
+
+Use ``TransformState/zoomIn(by:zoomRange:)`` and ``TransformState/zoomOut(by:zoomRange:)`` for toolbar buttons or keyboard commands. Supply the same range you configure with `canvasZoomRange(_:)`. The commands multiply or divide by the same factor, clamp the result and preserve translation and rotation.
+
+```swift
+Button("Zoom In") {
+  transform.zoomIn(zoomRange: zoomRange)
+}
+
+Button("Zoom Out") {
+  transform.zoomOut(zoomRange: zoomRange)
+}
+```
 
 ``ZoomOperation`` resolves fit and fill scales from known canvas and viewport measurements without reading or changing canvas state. ``TransformState/fitted(canvasSize:in:padding:zoomRange:)`` turns that scale into a reset transform: its translation and rotation are zero. Use it for an explicit command such as Fit to View, rather than as a scale-only adjustment to the user's current viewport.
 
