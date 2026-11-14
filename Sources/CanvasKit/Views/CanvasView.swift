@@ -94,6 +94,7 @@ where Content: View, ViewportOverlay: View {
       // Adds canvas transform and mapped pointer values to the Environment (for internal use only)
       .updateTransformEnvironment()
       .updatePointerEnvironment()
+      .modifier(CanvasFeedbackEnvironmentModifier())
 
       // The external binding owns the transform when supplied. On appearance,
       // hydrate this CanvasView's newly created handler from that value; then

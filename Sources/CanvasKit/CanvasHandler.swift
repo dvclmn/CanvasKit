@@ -51,7 +51,20 @@ final class CanvasHandler {
   private(set) var canvasInteractionActivity: CanvasInteractionActivity = .none
 
   private(set) var artworkGeometry: ArtworkGeometry?
-  var currentTransform: TransformState = .identity
+  private(set) var latestFeedbackInput: CanvasFeedbackInput?
+  private(set) var feedbackTransformBaseline: UInt64 = 0
+  private var feedbackInputSequence: UInt64 = 0
+  private var isApplyingInputTransform = false
+
+  var currentTransform: TransformState = .identity {
+    didSet {
+      // An external transform write must not replay a retained input event.
+      if oldValue != currentTransform {
+        latestFeedbackInput = nil
+        if !isApplyingInputTransform { feedbackTransformBaseline &+= 1 }
+      }
+    }
+  }
 
   init(
     toolConfiguration: ToolConfiguration?,
@@ -103,11 +116,23 @@ extension CanvasHandler {
 
     recordAcceptedInteraction(context)
 
+    let previousTransform = currentTransform
     let adjustment = resolvedAdjustment(for: context)
     let committedTransform = applyResolvedAdjustment(
       adjustment,
       zoomRange: zoomRange,
     )
+
+    if let committedTransform,
+      committedTransform != previousTransform,
+      phase != .cancelled
+    {
+      feedbackInputSequence &+= 1
+      latestFeedbackInput = .init(
+        sequence: feedbackInputSequence,
+        current: committedTransform,
+      )
+    }
 
     recordPublicPointerInput(from: context)
     return committedTransform
@@ -145,7 +170,9 @@ extension CanvasHandler {
         var nextTransform = update.updatedState(currentTransform)
         nextTransform.scale = nextTransform.scale.clamped(to: zoomRange)
 
+        isApplyingInputTransform = true
         currentTransform = nextTransform
+        isApplyingInputTransform = false
         return nextTransform
 
       case .pointer(let update):

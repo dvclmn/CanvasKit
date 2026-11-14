@@ -28,6 +28,7 @@ or keyboard shortcuts.
 - <doc:PointerStyles>
 - <doc:InputInteractions>
 - <doc:ZoomBehaviour>
+- <doc:CanvasFeedback>
 
 ### Core API
 
@@ -61,6 +62,9 @@ or keyboard shortcuts.
 - ``CanvasHoverModifier``
 - ``CanvasDragEvent``
 - ``CanvasHoverPhase``
+- ``CanvasFeedbackContext``
+- ``CanvasFeedbackTrigger``
+- ``CanvasFeedbackModifier``
 - ``InteractionPhase``
 - ``CanvasClipping``
 - ``ViewportPinchEvent``
