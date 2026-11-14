@@ -50,3 +50,7 @@ public struct CanvasFeedbackTrigger {
     .init(kind: .condition(condition))
   }
 }
+
+extension CanvasFeedbackTrigger {
+  public static var actualSize: CanvasFeedbackTrigger { .zoom(1) }
+}
