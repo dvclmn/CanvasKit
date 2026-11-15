@@ -9,7 +9,7 @@ private import CoreTools
 import SwiftUI
 private import ViewTools
 
-public struct CanvasView<Content, ViewportOverlay>: View, CanvasAddressable
+public struct CanvasView<Content, ViewportOverlay>: View
 where Content: View, ViewportOverlay: View {
 
   @Environment(\.toolPaletteConfiguration) private var configuration

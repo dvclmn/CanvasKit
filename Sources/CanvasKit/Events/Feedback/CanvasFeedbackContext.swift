@@ -9,15 +9,21 @@ import SwiftUI
 
 /// The canvas values available to feedback conditions and callbacks.
 public struct CanvasFeedbackContext: Equatable, Sendable {
+
   public let transform: TransformState
   public let canvasSize: Size<CanvasSpace>?
+
   /// The safe viewport, excluding any artwork extension beneath window chrome.
   public let viewportSize: Size<ViewportSpace>
+
   public let zoomRange: ClosedRange<Double>
+
   /// `nil` when the canvas has no configured tools.
   public let toolSelection: ToolSelection?
+
   /// Includes temporary overrides; defaults to Select without configured tools.
   public let effectiveToolID: CanvasToolID
+
   public let interactionActivity: CanvasInteractionActivity
 
   // Input provenance is separate from activity: hover can remain active during

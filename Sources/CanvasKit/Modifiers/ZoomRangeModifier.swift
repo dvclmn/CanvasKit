@@ -18,12 +18,12 @@ struct ZoomRangeModifier: ViewModifier {
 
 extension View {
 
-  /// The minimum zoom range lower bound is `0.05`;
-  /// values less than this will be clamped.
+  /// Clamps supplied value to the supported upper/lower bound
+  /// and updates the `zoomRange` environment value 
   public func canvasZoomRange(_ range: ClosedRange<Double>) -> some View {
     self.modifier(
       ZoomRangeModifier(
-        range: range.clamped(to: Constants.zoomRangeConstrained)
+        range: range.clamped(to: Constants.permittedZoomRange)
       )
     )
   }

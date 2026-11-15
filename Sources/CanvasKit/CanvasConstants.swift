@@ -11,7 +11,7 @@ import SwiftUI
   enum Constants {
     static let minZoomLowerBound: Double = 0.05
     static let minZoomUpperBound: Double = 90
-    static var zoomRangeConstrained: ClosedRange<Double> {
+    static var permittedZoomRange: ClosedRange<Double> {
       Self.minZoomLowerBound...Self.minZoomUpperBound
     }
 
