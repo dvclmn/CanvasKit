@@ -5,7 +5,6 @@
 //  Created by Dave Coleman on 24/6/2025.
 //
 
-#if canImport(AppKit)
 import AppKit
 import SwiftUI
 private import ViewTools
@@ -34,4 +33,3 @@ class SwipeTrackingNSView: NSView {
     }
   }
 }
-#endif

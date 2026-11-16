@@ -48,7 +48,6 @@ extension CanvasPointerStyle {
   }
 }
 
-#if os(macOS)
 extension CanvasPointerStyle {
   @available(macOS 15, *)
   var swiftUIPointerStyle: PointerStyle {
@@ -61,21 +60,17 @@ extension CanvasPointerStyle {
     }
   }
 }
-#endif
 
 private struct CanvasPointerStyleModifier: ViewModifier {
   let style: CanvasPointerStyle?
 
   func body(content: Content) -> some View {
-    #if os(macOS)
+
     if #available(macOS 15, *) {
       content.pointerStyle(style?.swiftUIPointerStyle)
     } else {
       content
     }
-    #else
-    content
-    #endif
   }
 }
 

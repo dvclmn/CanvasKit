@@ -83,6 +83,7 @@ where Content: View, ViewportOverlay: View {
       .overlay { viewportOverlay() }
 
       .canvasPointerStyle(store.pointerStyle)
+      
       // Artwork geometry, gestures and overlays share the safe viewport origin.
       .coordinateSpace(.named(ViewportSpace.viewport))
       .overlay(alignment: configuration.alignment) {
