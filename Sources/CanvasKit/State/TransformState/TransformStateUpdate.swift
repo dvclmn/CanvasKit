@@ -15,10 +15,13 @@ private import ViewTools
 /// rotation rather than pan, zoom, and rotate so they can be produced by
 /// gestures, pointer tools, or app-defined input.
 public enum TransformStateUpdate: Sendable {
+
   /// Replaces the viewport offset. For relative pan, add the delta to the current translation.
   case translation(Size<ViewportSpace>)
+  
   /// Replaces the zoom scale. For relative zoom, multiply the current scale by the factor.
   case scale(Double)
+  
   /// Replaces the rotation angle.
   case rotation(Angle)
 }
