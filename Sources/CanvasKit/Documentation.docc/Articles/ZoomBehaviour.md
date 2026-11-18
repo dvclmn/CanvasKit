@@ -24,6 +24,8 @@ Button("Zoom Out") {
 }
 ```
 
+Use ``TransformState/zoom(to:zoomRange:)`` for a fixed percentage. It clamps the requested scale and preserves translation and rotation. For example, `transform.zoom(to: 1, zoomRange: zoomRange)` sets actual size when the range includes 100%. Use ``CanvasZoomPresets/standard`` for a ready-made list of scale values and filter the list to the canvas's range when presenting choices.
+
 ``ZoomOperation`` resolves fit and fill scales from known canvas and viewport measurements without reading or changing canvas state. ``TransformState/fitted(canvasSize:in:padding:zoomRange:)`` turns that scale into a reset transform: its translation and rotation are zero. Use it for an explicit command such as Fit to View, rather than as a scale-only adjustment to the user's current viewport.
 
 CanvasKit supplies the calculation only. Your app decides when fitting is appropriate, owns the transform binding, and provides both visual padding and zoom-range policy.
@@ -44,6 +46,33 @@ Button("Fit to View") {
 ```
 
 Here `documentCanvasSize` is a ``Size`` in ``CanvasSpace`` and `viewportSize` is a ``Size`` in ``ViewportSpace``. The resolver returns `nil` when its geometry, padding, or zoom range is unusable, so a command can remain unavailable until measurements are valid.
+
+## Menu bar commands
+
+On macOS, add ``CanvasZoomCommands`` to the scene's commands to offer Zoom In, Zoom Out, Actual Size and preset scales in the View menu. Each window publishes the binding it already passes to ``CanvasView``, along with the same zoom range. For a window with several canvases, publish the binding for the canvas that should receive the commands.
+
+```swift
+struct CanvasWindow: View {
+  @State private var transform = TransformState()
+  private let zoomRange = 0.2...10.0
+
+  var body: some View {
+    CanvasView(transform: $transform) {
+      ArtworkView()
+    }
+    .canvasZoomRange(zoomRange)
+    .canvasZoomCommandTarget($transform, zoomRange: zoomRange)
+  }
+}
+
+// In the app's scene:
+WindowGroup {
+  CanvasWindow()
+}
+.commands {
+  CanvasZoomCommands()
+}
+```
 
 ## Pinch zoom
 

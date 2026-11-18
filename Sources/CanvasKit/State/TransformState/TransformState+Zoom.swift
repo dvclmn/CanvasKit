@@ -7,6 +7,15 @@
 
 extension TransformState {
 
+  /// Sets an absolute scale, preserving translation and rotation.
+  ///
+  /// A scale of `1` is actual size. The requested scale is clamped to the
+  /// canvas's zoom range. Invalid scales and ranges leave the transform unchanged.
+  public mutating func zoom(to scale: Double, zoomRange: ClosedRange<Double>) {
+    guard scale.isFinite, scale > 0, Self.isValidZoomRange(zoomRange) else { return }
+    self.scale = min(max(scale, zoomRange.lowerBound), zoomRange.upperBound)
+  }
+
   /// Increases the scale by a factor, preserving translation and rotation.
   ///
   /// The default factor is `1.2`. Supply the same zoom range as the canvas.

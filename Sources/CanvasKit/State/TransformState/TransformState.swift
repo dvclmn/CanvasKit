@@ -10,8 +10,8 @@ import SwiftUI
 public struct TransformState: Sendable, Equatable {
   public var translation: Size<ViewportSpace>
 
-  /// The raw scale. Use ``zoomIn(by:zoomRange:)`` or
-  /// ``zoomOut(by:zoomRange:)`` for bounded zoom steps.
+  /// The raw scale. Use ``zoom(to:zoomRange:)`` to set a bounded scale,
+  /// or ``zoomIn(by:zoomRange:)`` and ``zoomOut(by:zoomRange:)`` to step it.
   public var scale: Double
   public var rotation: Angle
 
