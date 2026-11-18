@@ -11,6 +11,8 @@
 /// and published as ``CanvasDragEvent`` rather than passing through this type.
 public enum PointerStateUpdate: Sendable {
   case tap(Point<ViewportSpace>)
+  /// Legacy tool-generated hover request. CanvasKit observes physical hover directly.
+  @available(*, deprecated, message: "Observe onCanvasHover for the pointer location and keep hit-test or snapped targets in app state. This request is ignored.")
   case hover(Point<ViewportSpace>)
 }
 

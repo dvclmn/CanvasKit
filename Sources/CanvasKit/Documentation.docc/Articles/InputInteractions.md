@@ -95,6 +95,8 @@ Tap and marquee snapshots remain stored long enough for SwiftUI descendants to o
 
 CanvasKit therefore wraps each mapped tap or marquee value in an internal delivery carrying a stable identity. `onCanvasTap` and `onCanvasDrag` observe that identity rather than the mapped payload. A callback runs only when CanvasKit accepts a new physical tap or drag lifecycle update; mapper changes alone may reproject the retained value but cannot redeliver it.
 
+For stroke editing, use the canvas-space location from `onCanvasHover` to hit-test the document and retain the hovered stroke ID in app state. Clear the highlight on `.ended`. Use `onCanvasTap` with the Select tool to commit a selection at the tap location. CanvasKit owns the physical hover location, so tool-generated hover adjustments are ignored.
+
 Hover intentionally follows different semantics. It describes what the pointer currently addresses, so moving artwork beneath a stationary pointer should publish the newly addressed canvas location.
 
 > Important: For discrete callback APIs, observe input identity rather than equality of geometry derived from mutable layout. For continuous state APIs, observe the derived value when layout changes are semantically meaningful.

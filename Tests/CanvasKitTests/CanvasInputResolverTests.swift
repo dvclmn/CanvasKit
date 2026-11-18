@@ -12,6 +12,31 @@ import Testing
 
 struct CanvasInputResolverTests {
 
+  @Test func viewportPinchHonoursToolResolutionThroughRelease() {
+    let point = Point<ViewportSpace>(x: 12, y: 18)
+    let scenarios: [(PinchTool, Double, Point<ViewportSpace>?)] = [
+      (.consumed, 2, nil),
+      (.tap(point), 2, point),
+      (.zoom, 4, nil),
+      (.passthrough, 2 * sqrt(2), nil),
+    ]
+    for (tool, expectedScale, expectedTap) in scenarios {
+      let handler = CanvasHandler(
+        toolConfiguration: .init(tools: [tool], bindings: []),
+        currentTransform: .init(scale: 2),
+      )
+      for phase in [InteractionPhase.began, .changed, .ended] {
+        handler.processViewportPinch(
+          .init(magnification: 1.25, magnificationDelta: 1, phase: phase),
+          sensitivity: 0.5, modifiers: [], zoomRange: 1...4,
+        )
+        #expect(isNear(handler.currentTransform.scale, expectedScale))
+        #expect(handler.pointer.tap?.location == expectedTap)
+      }
+      #expect(handler.canvasInteractionActivity == .none)
+    }
+  }
+
   @Test func pinchDefaultUsesProvidedScaleAsAbsoluteZoomLevel() {
     let context = InteractionContext(
       interaction: .pinch(scale: 2.2),
@@ -116,6 +141,27 @@ private let marqueeInteraction = Interaction.drag(
     current: .init(x: 30, y: 40),
   )
 )
+
+private enum PinchTool: CanvasTool {
+  case consumed, tap(Point<ViewportSpace>), zoom, passthrough
+
+  var id: CanvasToolID { "test-pinch" }
+  var name: String { "Pinch" }
+  var icon: String { "magnifyingglass" }
+  var inputCapabilities: [ToolCapability] { [.init(interaction: .pinch)] }
+  var dragConfiguration: PointerDragConfiguration { .marquee }
+
+  func resolvePointerStyle(context: InteractionContext) -> CanvasPointerStyle { .default }
+
+  func resolveInteraction(context: InteractionContext, currentTransform: TransformState) -> ToolResolution {
+    switch self {
+      case .consumed: .consumed
+      case .tap(let point): .handled(.pointer(.tap(point)))
+      case .zoom: .handled(.transform(.scale(6)))
+      case .passthrough: .passthrough
+    }
+  }
+}
 
 private struct IntentRoutingTool: CanvasTool {
   let id: CanvasToolID = "intent-routing"

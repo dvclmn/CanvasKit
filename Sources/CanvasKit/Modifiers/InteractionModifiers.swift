@@ -14,8 +14,9 @@ struct InteractionModifiers: ViewModifier {
   @Environment(\.modifierKeys) private var modifierKeys
   @Environment(\.zoomRange) private var zoomRange
 
+  @Environment(\.zoomSensitivity) private var zoomSensitivity
+
   func body(content: Content) -> some View {
-    @Bindable var store = store
     let dragConfiguration = store.effectiveTool.dragConfiguration
 
     content
@@ -30,20 +31,13 @@ struct InteractionModifiers: ViewModifier {
         )
       }
 
-      .onPinchGesture(
-        zoom: $store.currentTransform.scale,
-        isEnabled: isEnabled(for: .pinch),
-      ) { proposal in
-        let transform = store.processInteraction(
-          .pinch(scale: proposal.proposedZoom),
-          phase: proposal.phase,
+      .onViewportPinch { event in
+        store.processViewportPinch(
+          event,
+          sensitivity: zoomSensitivity,
           modifiers: modifiers,
           zoomRange: zoomRange,
         )
-
-        // Resolve to the processed transform so the modifier's working zoom
-        // stays aligned with any tool-specific transform policy.
-        return transform?.scale ?? proposal.proposedZoom
       }
 
       .onContinuousHover(coordinateSpace: .named(ViewportSpace.viewport)) { phase in

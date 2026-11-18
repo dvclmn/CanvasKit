@@ -14,6 +14,7 @@ final class CanvasHandler {
   /// Absent when the caller supplies no tool configuration.
   let toolHandler: ToolHandler?
   var pointer: PointerState<ViewportSpace> = .init()
+  private var pinchStartScale: Double = 1
   private var pointerEventSequence: UInt64 = 0
 
   /// The rich interaction context retained to resolve the current pointer style.
@@ -83,6 +84,32 @@ final class CanvasHandler {
 
 extension CanvasHandler {
 
+  /// Routes magnification through the same tool and commit policy as other input.
+  func processViewportPinch(
+    _ event: ViewportPinchEvent,
+    sensitivity: Double,
+    modifiers: EventModifiers,
+    zoomRange: ClosedRange<Double>,
+  ) {
+    if event.phase == .began { pinchStartScale = currentTransform.scale }
+
+    // The existing tool contract delivers movement as .changed and finishes
+    // with the resolved scale, so release does not reapply raw magnification.
+    let scale = event.phase == .ended
+      ? currentTransform.scale
+      : PinchZoomComputation.proposedZoom(
+        startZoom: pinchStartScale,
+        magnification: event.magnification,
+        sensitivity: sensitivity,
+      )
+    processInteraction(
+      .pinch(scale: scale),
+      phase: event.phase == .began ? .changed : event.phase,
+      modifiers: modifiers,
+      zoomRange: zoomRange,
+    )
+  }
+
   /// Processes one raw input update from CanvasKit's gesture modifiers.
   ///
   /// Global hover location is recorded independently of tool resolution so
@@ -93,9 +120,7 @@ extension CanvasHandler {
   /// Claimed interactions are forwarded to the effective tool's
   /// ``CanvasTool/resolveInteraction(context:currentTransform:)`` method.
   ///
-  /// Returns the proposed transform only when resolution produced a transform
-  /// adjustment. Pointer observations and consumed interactions return `nil`,
-  /// preventing ``InteractionModifiers`` from writing an identity transform.
+  /// Returns the committed transform when resolution produced a transform adjustment.
   @discardableResult
   func processInteraction(
     _ interaction: Interaction,
@@ -187,7 +212,7 @@ extension CanvasHandler {
   ) {
     switch adjustment {
       case .tap(let point): recordTap(at: point)
-      case .hover(let point): pointer.hover = point
+      case .hover: break  // Only physical hover input updates the observed location.
     }
   }
 

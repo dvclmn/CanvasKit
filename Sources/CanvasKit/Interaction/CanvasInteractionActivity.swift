@@ -11,6 +11,7 @@
 /// event. A kind is removed when its interaction ends or is cancelled, while
 /// other simultaneously active kinds remain present.
 public struct CanvasInteractionActivity: Sendable, Equatable {
+  
   /// The input kinds whose lifecycle phase is currently active.
   public let activeKinds: Set<Interaction.Kind>
 
