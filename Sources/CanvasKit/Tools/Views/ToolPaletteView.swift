@@ -23,15 +23,9 @@ struct CanvasToolPalette: View {
               if let tool = toolHandler.registeredTool(for: id) {
                 ToolButton(tool, handler: toolHandler)
               }
-            case .divider:
-              Divider()
-                .padding(.vertical, 4)
-
-            case .spacer(let minLength):
-              Spacer(minLength: minLength)
-
-            case .action(let action):
-              ActionButton(action)
+            case .divider: Divider().padding(.vertical, 4)
+            case .spacer(let minLength): Spacer(minLength: minLength)
+            case .action(let action): ActionButton(action)
           }
         }
       }
@@ -41,9 +35,9 @@ struct CanvasToolPalette: View {
     .padding(.vertical, configuration.paddingH)
     .padding(.horizontal, configuration.paddingH)
     .frame(width: configuration.width)
-//    .buttonStyle(.plain)
-//    .labelStyle(.iconOnly)
-    .buttonStyle(.toolStyle)
+    //    .buttonStyle(.plain)
+    //    .labelStyle(.iconOnly)
+    //    .buttonStyle(.toolStyle)
     .glassEffectCompatible(configuration.glass, in: .capsule)
 
     // Padding separating tools from the edge of the app window
@@ -60,16 +54,15 @@ extension CanvasToolPalette {
     handler: ToolHandler,
   ) -> some View {
     let isActive = handler.isActive(id: tool.id)
-
-    Button {
+    ToolPaletteButton(
+      tool.name,
+      systemImage: tool.icon,
+      isSelected: isActive,
+    ) {
       handler.setCommittedTool(id: tool.id)
-    } label: {
-      Label(tool.name, systemImage: tool.icon)
-        .foregroundStyle(.primary)
-        .opacity(isActive ? 1.0 : 0.8)
     }
     .help(tool.name)
-    .environment(\.isEmphasised, isActive)
+    .foregroundStyle(.secondary)
 
   }
 
@@ -77,14 +70,17 @@ extension CanvasToolPalette {
   private func ActionButton(_ action: ToolPaletteAction) -> some View {
     switch action {
       case .resetZoomAndPan:
-        Button {
+
+        ToolPaletteButton(
+          "Re-centre artwork",
+          systemImage: "viewfinder",
+        ) {
           store.currentTransform.scale = 1.0
           store.currentTransform.translation = .zero
-        } label: {
-          Label("Re-centre artwork", systemImage: "viewfinder")
-            .opacity(0.7)
         }
         .help("Reset zoom and pan")
+        .foregroundStyle(.secondary)
+
     }
   }
 }
