@@ -47,6 +47,10 @@ Button("Fit to View") {
 
 Here `documentCanvasSize` is a ``Size`` in ``CanvasSpace`` and `viewportSize` is a ``Size`` in ``ViewportSpace``. The resolver returns `nil` when its geometry, padding, or zoom range is unusable, so a command can remain unavailable until measurements are valid.
 
+## Displaying zoom
+
+Use StringTools' `scale.displayString(.percent)` to label the current scale or a preset. A scale of `1.0` displays as 100%, and `2.0` displays as 200%. The zoom range determines the allowed scales and which presets to offer.
+
 ## Menu bar commands
 
 On macOS, add ``CanvasZoomCommands`` to the scene's commands to offer Zoom In, Zoom Out, Actual Size and preset scales in the View menu. Each window publishes the binding it already passes to ``CanvasView``, along with the same zoom range. For a window with several canvases, publish the binding for the canvas that should receive the commands.

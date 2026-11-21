@@ -6,6 +6,7 @@
 //
 
 #if os(macOS)
+import StringTools
 import SwiftUI
 
 /// Optional View menu commands for the canvas in the active window.
@@ -50,7 +51,7 @@ public struct CanvasZoomCommands: Commands {
             Button {
               target.transform.wrappedValue.zoom(to: scale, zoomRange: target.zoomRange)
             } label: {
-              Text(scale, format: .percent.precision(.fractionLength(0...2)))
+              Text(verbatim: scale.displayString(.percent))
             }
           }
         }

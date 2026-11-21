@@ -19,6 +19,7 @@ let package = Package(
       name: "CanvasKit",
       dependencies: [
         .product(name: "CoreTools", package: "ToolKit"),
+        .product(name: "StringTools", package: "ToolKit"),
         .product(name: "ViewTools", package: "ToolKit"),
       ],
     ),
