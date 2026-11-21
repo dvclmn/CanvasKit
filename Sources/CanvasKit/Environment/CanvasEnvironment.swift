@@ -29,6 +29,7 @@ extension EnvironmentValues {
 
   @Entry var isShowingToolPalette: Bool = false
   @Entry var toolPaletteConfiguration: ToolPaletteConfiguration = .init()
+  @Entry var disabledPaletteTools: Set<CanvasToolID> = []
 }
 
 // MARK: - Canvas Events

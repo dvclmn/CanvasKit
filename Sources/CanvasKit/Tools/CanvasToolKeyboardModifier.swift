@@ -74,6 +74,9 @@ extension CanvasToolKeyboardModifier {
 }
 
 extension View {
+  // Note: For internal convenience only. Not part of the public
+  // Events modifiers like in CanvasEvent+ViewExts.swift
+  // such as `(onCanvasDrag(perform:)` etc
   func onCanvasToolKeyboardPress() -> some View {
     self.modifier(CanvasToolKeyboardModifier())
   }

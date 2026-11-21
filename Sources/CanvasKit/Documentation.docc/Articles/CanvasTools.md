@@ -28,6 +28,19 @@ Omitting `toolConfiguration` leaves the canvas without a tool runtime: Select st
 
 By default, `V`, `H`, and `Z` are sticky shortcuts for Select, Pan, and Zoom. Space is a hold shortcut that temporarily spring-loads Pan while the key is held.
 
+## Disabling palette buttons
+
+Pass a set of tool IDs to `toolPalette(disabledTools:)` to keep those tools visible in the palette while preventing clicks. Derive the set from your view's state so availability updates as the condition changes.
+
+```swift
+CanvasView(toolConfiguration: configuration) {
+  ArtworkView()
+}
+.toolPalette(disabledTools: currentLayerIsLocked ? [.brush] : [])
+```
+
+Here, `.brush` is the ID of an app-defined tool registered in `configuration`. The setting applies to the built-in palette buttons. A disabled button can still indicate the active tool if a shortcut or another control selected it, or if it was already active.
+
 ## Declaring a palette with a builder
 
 Use ``ToolsBuilder`` to initialise the catalogue and its presentation together. ``Tools`` is a type alias for ``ToolConfiguration``, so `Tools { ... }` and `ToolConfiguration { ... }` create the same value. No immediately invoked outer closure is needed.

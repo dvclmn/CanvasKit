@@ -31,23 +31,23 @@ public struct ToolPaletteConfiguration: Sendable, Equatable {
   }
 }
 
-extension ToolPaletteConfiguration {
-  public static let defaultAlignment: Alignment = .topLeading
-  public static let defaultWidth: CGFloat = 44
-  public static let defaultPaddingH: CGFloat = 5
-}
-
 @available(anyAppleOS 26.0, *)
 extension ToolPaletteConfiguration {
   public init(
     alignment: Alignment = Self.defaultAlignment,
     width: CGFloat = Self.defaultWidth,
     paddingH: CGFloat = Self.defaultPaddingH,
-    glass: Glass = .regular
+    glass: Glass = .regular,
   ) {
     self.alignment = alignment
     self.width = width
     self.paddingH = paddingH
     self.glass = GlassTypeCompatible(glass: glass)
   }
+}
+
+extension ToolPaletteConfiguration {
+  public static let defaultAlignment: Alignment = .topLeading
+  public static let defaultWidth: CGFloat = 44
+  public static let defaultPaddingH: CGFloat = 5
 }

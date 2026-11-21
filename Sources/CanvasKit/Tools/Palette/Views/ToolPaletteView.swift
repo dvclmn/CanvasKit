@@ -11,6 +11,7 @@ private import ViewTools
 struct CanvasToolPalette: View {
   @Environment(CanvasHandler.self) private var store
   @Environment(\.toolPaletteConfiguration) private var configuration
+  @Environment(\.disabledPaletteTools) private var disabledTools
 
   var body: some View {
 
@@ -71,6 +72,7 @@ extension CanvasToolPalette {
     ) {
       handler.setCommittedTool(id: tool.id)
     }
+    .disabled(disabledTools.contains(tool.id))
     .help(toolDisplayName(tool))
   }
 

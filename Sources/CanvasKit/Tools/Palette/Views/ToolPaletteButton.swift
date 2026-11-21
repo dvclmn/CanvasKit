@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ToolPaletteButton: View {
+  @Environment(\.isEnabled) private var isEnabled
   @Environment(\.toolPaletteConfiguration) private var toolPaletteConfiguration
 
   let title: String
@@ -43,8 +44,9 @@ struct ToolPaletteButton: View {
         .background {
           if isEmphasised { Capsule() }
         }
+        .opacity(isEnabled ? 1.0 : 0.45)
         .contentShape(.capsule)
-        .labelStyle(.titleOnly)
+        .labelStyle(.iconOnly)
     }
     .buttonStyle(.plain)
   }

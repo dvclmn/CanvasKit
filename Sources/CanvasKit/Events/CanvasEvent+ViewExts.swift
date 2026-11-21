@@ -36,7 +36,6 @@ extension View {
   /// callback receives `.ended` when the pointer leaves the canvas.
   public func onCanvasHover(
     perform action: @escaping (CanvasHoverPhase) -> Void
-      //    perform action: @escaping (Point<CanvasSpace>) -> Void
   ) -> ModifiedContent<Self, CanvasHoverModifier> {
     self.modifier(CanvasHoverModifier(action: action))
   }
