@@ -41,6 +41,8 @@ struct CanvasToolPalette: View {
     .padding(.vertical, configuration.paddingH)
     .padding(.horizontal, configuration.paddingH)
     .frame(width: configuration.width)
+//    .buttonStyle(.plain)
+//    .labelStyle(.iconOnly)
     .buttonStyle(.toolStyle)
     .glassEffectCompatible(configuration.glass, in: .capsule)
 
@@ -52,10 +54,14 @@ struct CanvasToolPalette: View {
 
 extension CanvasToolPalette {
 
-  private func ToolButton(_ tool: any CanvasTool, handler: ToolHandler) -> some View {
+  @ViewBuilder
+  private func ToolButton(
+    _ tool: any CanvasTool,
+    handler: ToolHandler,
+  ) -> some View {
     let isActive = handler.isActive(id: tool.id)
 
-    return Button {
+    Button {
       handler.setCommittedTool(id: tool.id)
     } label: {
       Label(tool.name, systemImage: tool.icon)
@@ -64,6 +70,7 @@ extension CanvasToolPalette {
     }
     .help(tool.name)
     .environment(\.isEmphasised, isActive)
+
   }
 
   @ViewBuilder
