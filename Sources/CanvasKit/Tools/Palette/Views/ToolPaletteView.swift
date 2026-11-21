@@ -35,9 +35,6 @@ struct CanvasToolPalette: View {
     .padding(.vertical, configuration.paddingH)
     .padding(.horizontal, configuration.paddingH)
     .frame(width: configuration.width)
-    //    .buttonStyle(.plain)
-    //    .labelStyle(.iconOnly)
-    //    .buttonStyle(.toolStyle)
     .glassEffectCompatible(configuration.glass, in: .capsule)
 
     // Padding separating tools from the edge of the app window
@@ -47,6 +44,19 @@ struct CanvasToolPalette: View {
 }
 
 extension CanvasToolPalette {
+
+  private func toolDisplayName(_ tool: any CanvasTool) -> String {
+    let shortcut = store.toolHandler?.shortcut(for: tool.id)
+    let shortcutString = shortcut?.displayString(
+      keyStyle: .symbolLiteral,
+      modifierStyle: .symbolLiteral,
+    )
+
+    return shortcutString.map {
+      tool.name + " (\($0))"
+    } ?? tool.name
+
+  }
 
   @ViewBuilder
   private func ToolButton(
@@ -61,9 +71,7 @@ extension CanvasToolPalette {
     ) {
       handler.setCommittedTool(id: tool.id)
     }
-    .help(tool.name)
-    .foregroundStyle(.secondary)
-
+    .help(toolDisplayName(tool))
   }
 
   @ViewBuilder
@@ -79,7 +87,6 @@ extension CanvasToolPalette {
           store.currentTransform.translation = .zero
         }
         .help("Reset zoom and pan")
-        .foregroundStyle(.secondary)
 
     }
   }

@@ -52,6 +52,7 @@ where ID == CanvasToolID {
 }
 
 extension CanvasTool {
+
   public var description: String {
     """
     Name: \(name)

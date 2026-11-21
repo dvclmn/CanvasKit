@@ -44,7 +44,7 @@ struct ToolPaletteButton: View {
           if isEmphasised { Capsule() }
         }
         .contentShape(.capsule)
-        .labelStyle(.iconOnly)
+        .labelStyle(.titleOnly)
     }
     .buttonStyle(.plain)
   }
