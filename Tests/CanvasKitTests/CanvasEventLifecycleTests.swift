@@ -372,7 +372,7 @@ private struct HoverClaimingTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
     .consumed
   }
@@ -394,7 +394,7 @@ private struct MarqueeObservingTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
     .consumed
   }
@@ -416,7 +416,7 @@ private struct ModifierMarqueeTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
     .consumed
   }

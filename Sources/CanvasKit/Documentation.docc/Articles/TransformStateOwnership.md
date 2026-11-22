@@ -6,7 +6,7 @@ state owned by your app.
 ## Internal ownership
 
 When no transform binding is supplied, ``CanvasView`` keeps its
-``TransformState`` inside its internal handler. This is the smallest setup and
+``CanvasTransform`` inside its internal handler. This is the smallest setup and
 works well when other parts of the app do not need to inspect or mutate the
 viewport transform.
 
@@ -23,7 +23,7 @@ inspector UI, or another part of your app. CanvasKit still processes input
 locally, then keeps the binding and local model in sync.
 
 ```swift
-@State private var transform = TransformState()
+@State private var transform = CanvasTransform()
 
 CanvasView(
   size: documentSize,

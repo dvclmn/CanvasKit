@@ -47,7 +47,7 @@ where ID == CanvasToolID {
   /// CanvasKit try its default.
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution
 }
 

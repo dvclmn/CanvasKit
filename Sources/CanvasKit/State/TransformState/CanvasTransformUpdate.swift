@@ -1,5 +1,5 @@
 //
-//  TransformStateUpdate.swift
+//  CanvasTransformUpdate.swift
 //  CanvasKit
 //
 //  Created by Dave Coleman on 8/4/2026.
@@ -9,12 +9,12 @@ private import CoreTools
 import SwiftUI
 private import ViewTools
 
-/// A single change to one part of ``TransformState``.
+/// A single change to one part of ``CanvasTransform``.
 ///
 /// Transform adjustments are intentionally phrased as translation, scale, and
 /// rotation rather than pan, zoom, and rotate so they can be produced by
 /// gestures, pointer tools, or app-defined input.
-public enum TransformStateUpdate: Sendable {
+public enum CanvasTransformUpdate: Sendable {
 
   /// Replaces the viewport offset. For relative pan, add the delta to the current translation.
   case translation(Size<ViewportSpace>)
@@ -26,10 +26,10 @@ public enum TransformStateUpdate: Sendable {
   case rotation(Angle)
 }
 
-extension TransformStateUpdate {
+extension CanvasTransformUpdate {
 
   /// Creates a new state, based on the transform property that changed
-  func updatedState(_ current: TransformState) -> TransformState {
+  func updatedState(_ current: CanvasTransform) -> CanvasTransform {
     var new = current
     switch self {
       case .translation(let val): new.translation = val
@@ -40,7 +40,7 @@ extension TransformStateUpdate {
   }
 
   static func zoomAdjustment(
-    for transform: TransformState,
+    for transform: CanvasTransform,
     by factor: CGFloat,
   ) -> Self {
     let new = transform.scale * factor
@@ -48,7 +48,7 @@ extension TransformStateUpdate {
   }
 
   static func panAdjustment(
-    for transform: TransformState,
+    for transform: CanvasTransform,
     delta: Size<ViewportSpace>,
   ) -> Self {
     let new = transform.translation + delta
@@ -56,10 +56,10 @@ extension TransformStateUpdate {
   }
 
   static func swipeAdjustment(
-    for transform: TransformState,
+    for transform: CanvasTransform,
     delta: Size<ViewportSpace>,
     modifiers: EventModifiers,
-  ) -> TransformStateUpdate {
+  ) -> Self {
 
     // If Option is held during a swipe, it is interpreted as zoom, not pan.
     guard modifiers.contains(.option) else {
@@ -75,7 +75,7 @@ extension TransformStateUpdate {
   }
 }
 
-extension TransformStateUpdate: CustomStringConvertible {
+extension CanvasTransformUpdate: CustomStringConvertible {
   public var description: String {
     switch self {
       case .translation(let size): "Translation: \(size)"

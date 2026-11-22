@@ -37,7 +37,7 @@ public struct SelectTool: CanvasTool {
 
   public func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
 
     switch context.interaction {

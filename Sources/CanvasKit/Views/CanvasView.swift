@@ -18,7 +18,7 @@ where Content: View, ViewportOverlay: View {
   @State private var store: CanvasHandler
 
   /// Populated when the caller owns transform state externally.
-  private let externalTransform: Binding<TransformState>?
+  private let externalTransform: Binding<CanvasTransform>?
   private let externalCoordinateSpaceMapper: Binding<CoordinateSpaceMapper?>?
   private let externalPointerStyle: Binding<CanvasPointerStyle?>?
   private let externalToolSelection: Binding<ToolSelection>?
@@ -47,7 +47,7 @@ where Content: View, ViewportOverlay: View {
   ///   - content: The artwork or document view rendered inside the canvas.
   public init(
     size: CGSize? = nil,
-    transform: Binding<TransformState>? = nil,
+    transform: Binding<CanvasTransform>? = nil,
     coordinateSpaceMapper: Binding<CoordinateSpaceMapper?>? = nil,
     pointerStyle: Binding<CanvasPointerStyle?>? = nil,
     toolConfiguration: ToolConfiguration? = nil,
@@ -155,7 +155,7 @@ where Content: View, ViewportOverlay: View {
 extension CanvasView {
   public init(
     size: CGSize? = nil,
-    transform: Binding<TransformState>? = nil,
+    transform: Binding<CanvasTransform>? = nil,
     coordinateSpaceMapper: Binding<CoordinateSpaceMapper?>? = nil,
     pointerStyle: Binding<CanvasPointerStyle?>? = nil,
     toolConfiguration: ToolConfiguration? = nil,

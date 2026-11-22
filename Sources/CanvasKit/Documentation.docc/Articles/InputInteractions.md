@@ -137,4 +137,4 @@ WaveformView()
   }
 ```
 
-This event route does not apply `zoomSensitivity`, clamp to `zoomRange`, or mutate a ``TransformState``. Use `onPinchGesture(zoom:isEnabled:)` when CanvasKit should own standard viewport zoom behaviour.
+This event route does not apply `zoomSensitivity`, clamp to `zoomRange`, or mutate a ``CanvasTransform``. Use `onPinchGesture(zoom:isEnabled:)` when CanvasKit should own standard viewport zoom behaviour.

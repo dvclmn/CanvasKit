@@ -58,7 +58,7 @@ Canvas-external / host scope
 
 DrawString currently demonstrates all three concerns:
 
-- `CanvasEditorView` owns its `TransformState` as local `@State`. The transform belongs to this canvas host and does not need to be application-wide.
+- `CanvasEditorView` owns its `CanvasTransform` as local `@State`. The transform belongs to this canvas host and does not need to be application-wide.
 - `AppHandler` owns the committed `ToolSelection` because controls and presentation outside the canvas need to inspect and change the selected tool.
 - Grid artwork and grid-event modifiers live inside the artwork closure, where they receive CanvasKit and GridKit context.
 - `PreviewCharacterView` is attached outside the returned grid canvas as a fixed overlay. Spatially, it is canvas viewport content: it belongs to this canvas, should not transform with the artwork, and now has a reason to read `CanvasInteractionActivity` so it can hide while the user is swiping.

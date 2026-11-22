@@ -28,7 +28,7 @@ struct ZoomTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState
+    currentTransform: CanvasTransform
   ) -> ToolResolution {
     .passthrough
   }

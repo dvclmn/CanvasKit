@@ -67,7 +67,7 @@ public struct CanvasZoomCommands: Commands {
 }
 
 private struct CanvasZoomTarget {
-  let transform: Binding<TransformState>
+  let transform: Binding<CanvasTransform>
   let zoomRange: ClosedRange<Double>
 }
 
@@ -82,10 +82,10 @@ extension View {
   /// the canvas. When a window contains several canvases, supply the binding
   /// for the canvas that should receive the commands.
   public func canvasZoomCommandTarget(
-    _ transform: Binding<TransformState>,
+    _ transform: Binding<CanvasTransform>,
     zoomRange: ClosedRange<Double>,
   ) -> some View {
-    let target = TransformState.isValidZoomRange(zoomRange)
+    let target = CanvasTransform.isValidZoomRange(zoomRange)
       ? CanvasZoomTarget(transform: transform, zoomRange: zoomRange)
       : nil
     return focusedSceneValue(\.canvasZoomTarget, target)

@@ -12,7 +12,7 @@ import SwiftUI
 struct CanvasInputResolver {
   let context: InteractionContext
   let effectiveTool: (any CanvasTool)?
-  let transform: TransformState
+  let transform: CanvasTransform
 }
 
 extension CanvasInputResolver {
@@ -72,7 +72,7 @@ extension CanvasInputResolver {
 
   static func defaultResolution(
     for context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> InteractionAdjustment? {
     switch context.interaction {
       case .swipe(let delta):

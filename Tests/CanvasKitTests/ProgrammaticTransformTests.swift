@@ -46,7 +46,7 @@ struct ProgrammaticTransformTests {
 
   @Test func resolvedTransformClampsScaleAndResetsTheOtherComponents() throws {
     let transform = try #require(
-      TransformState.resolved(
+      CanvasTransform.resolved(
         .fill,
         canvasSize: .init(width: 400, height: 200),
         in: .init(width: 800, height: 600),
@@ -61,7 +61,7 @@ struct ProgrammaticTransformTests {
 
   @Test func fittedTransformClampsToTheLowerZoomBound() throws {
     let transform = try #require(
-      TransformState.fitted(
+      CanvasTransform.fitted(
         canvasSize: .init(width: 4_000, height: 2_000),
         in: .init(width: 800, height: 600),
         zoomRange: 0.5...10,
@@ -94,7 +94,7 @@ struct ProgrammaticTransformTests {
       padding: 400,
     ) == nil)
     #expect(ZoomOperation.zoom(0).resolvedScale(canvasSize: validCanvas, in: validViewport) == nil)
-    #expect(TransformState.fitted(
+    #expect(CanvasTransform.fitted(
       canvasSize: validCanvas,
       in: validViewport,
       zoomRange: 0...10,

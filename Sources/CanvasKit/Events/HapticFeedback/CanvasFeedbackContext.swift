@@ -10,7 +10,7 @@ import SwiftUI
 /// The canvas values available to feedback conditions and callbacks.
 public struct CanvasFeedbackContext: Equatable, Sendable {
 
-  public let transform: TransformState
+  public let transform: CanvasTransform
   public let canvasSize: Size<CanvasSpace>?
 
   /// The safe viewport, excluding any artwork extension beneath window chrome.
@@ -45,5 +45,5 @@ public struct CanvasFeedbackContext: Equatable, Sendable {
 
 struct CanvasFeedbackInput: Equatable, Sendable {
   let sequence: UInt64
-  let current: TransformState
+  let current: CanvasTransform
 }

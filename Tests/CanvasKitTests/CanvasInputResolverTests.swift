@@ -46,7 +46,7 @@ struct CanvasInputResolverTests {
 
     let adjustment = CanvasInputResolver.defaultResolution(
       for: context,
-      currentTransform: TransformState(scale: 2),
+      currentTransform: CanvasTransform(scale: 2),
     )
 
     #expect(isNear(resolvedScale(from: adjustment), 2.2))
@@ -61,7 +61,7 @@ struct CanvasInputResolverTests {
 
     let adjustment = CanvasInputResolver.defaultResolution(
       for: context,
-      currentTransform: TransformState(scale: 2),
+      currentTransform: CanvasTransform(scale: 2),
     )
 
     #expect(isNear(resolvedScale(from: adjustment), 2.2))
@@ -153,7 +153,7 @@ private enum PinchTool: CanvasTool {
 
   func resolvePointerStyle(context: InteractionContext) -> CanvasPointerStyle { .default }
 
-  func resolveInteraction(context: InteractionContext, currentTransform: TransformState) -> ToolResolution {
+  func resolveInteraction(context: InteractionContext, currentTransform: CanvasTransform) -> ToolResolution {
     switch self {
       case .consumed: .consumed
       case .tap(let point): .handled(.pointer(.tap(point)))
@@ -187,7 +187,7 @@ private struct IntentRoutingTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
     let scale = switch context.intent {
       case .pan: 1.0
@@ -215,7 +215,7 @@ private struct OptionMarqueeTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
     .consumed
   }

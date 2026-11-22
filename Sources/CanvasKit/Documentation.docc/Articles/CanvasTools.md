@@ -149,7 +149,7 @@ struct BrushTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState
+    currentTransform: CanvasTransform
   ) -> ToolResolution {
     .consumed
   }

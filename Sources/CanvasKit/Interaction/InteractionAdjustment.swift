@@ -10,7 +10,7 @@
 public enum InteractionAdjustment: Sendable {
 
   /// Updates the canvas transform that positions artwork within the viewport.
-  case transform(TransformStateUpdate)
+  case transform(CanvasTransformUpdate)
 
   /// Requests a pointer update, such as recording a tap location, in CanvasKit's pointer state.
   case pointer(PointerStateUpdate)

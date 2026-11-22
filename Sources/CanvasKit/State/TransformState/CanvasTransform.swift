@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-public struct TransformState: Sendable, Equatable {
+public struct CanvasTransform: Sendable, Equatable {
   public var translation: Size<ViewportSpace>
 
   /// The raw scale. Use ``zoom(to:zoomRange:)`` to set a bounded scale,
@@ -28,7 +28,7 @@ public struct TransformState: Sendable, Equatable {
   public static var identity: Self { .init() }
 }
 
-extension TransformState {
+extension CanvasTransform {
   public mutating func reset() { self = Self.identity }
 
 
@@ -78,7 +78,7 @@ extension TransformState {
   }
 }
 
-extension TransformState: CustomStringConvertible {
+extension CanvasTransform: CustomStringConvertible {
   public var description: String {
     """
     Translation: \(translation.cgSize)

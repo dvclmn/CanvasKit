@@ -57,7 +57,7 @@ final class CanvasHandler {
   private var feedbackInputSequence: UInt64 = 0
   private var isApplyingInputTransform = false
 
-  var currentTransform: TransformState = .identity {
+  var currentTransform: CanvasTransform = .identity {
     didSet {
       // An external transform write must not replay a retained input event.
       if oldValue != currentTransform {
@@ -70,7 +70,7 @@ final class CanvasHandler {
   init(
     toolConfiguration: ToolConfiguration?,
     toolSelection: ToolSelection? = nil,
-    currentTransform: TransformState = .identity,
+    currentTransform: CanvasTransform = .identity,
   ) {
     self.toolHandler = toolConfiguration.map { configuration in
       ToolHandler(
@@ -127,7 +127,7 @@ extension CanvasHandler {
     phase: InteractionPhase,
     modifiers: EventModifiers,
     zoomRange: ClosedRange<Double>,
-  ) -> TransformState? {
+  ) -> CanvasTransform? {
 
     let unresolvedContext = InteractionContext(
       interaction: interaction,
@@ -187,7 +187,7 @@ extension CanvasHandler {
   private func applyResolvedAdjustment(
     _ adjustment: InteractionAdjustment?,
     zoomRange: ClosedRange<Double>,
-  ) -> TransformState? {
+  ) -> CanvasTransform? {
     guard let adjustment else { return nil }
 
     switch adjustment {

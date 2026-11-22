@@ -100,7 +100,7 @@ CanvasKit currently declares:
 
 - A SwiftUI `CanvasView` container that can wrap any SwiftUI content.
 - Viewport navigation with pan and zoom gestures.
-- Optional external ownership of `TransformState` for document state, undo/redo, inspectors, or programmatic view controls.
+- Optional external ownership of `CanvasTransform` for document state, undo/redo, inspectors, or programmatic view controls.
 - Canvas-space pointer events via `onCanvasTap`, `onCanvasDrag`, and `onCanvasHover`.
 - A small tool system with built-in Select, Pan, and Zoom tools.
 - Optional parent ownership of committed `ToolSelection` without exposing transient overrides as durable state.
@@ -122,7 +122,7 @@ CanvasView(size: documentSize) {
 Use a transform binding when the rest of your app needs to inspect or mutate the current viewport transform:
 
 ```swift
-@State private var transform = TransformState()
+@State private var transform = CanvasTransform()
 
 CanvasView(
   size: documentSize,
@@ -195,7 +195,7 @@ DocC documentation is available on Swift Package Index:
 
 Good starting points:
 - `CanvasView`
-- `TransformState`
+- `CanvasTransform`
 - `ToolConfiguration`
 - `CoordinateSpaceMapper`
 

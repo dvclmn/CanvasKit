@@ -8,11 +8,11 @@ CanvasKit has three gesture and tool zoom paths:
 - Option-swipe gestures.
 - The built-in ``ZoomTool``.
 
-These input paths clamp committed zoom values to the current `zoomRange`. Direct writes to ``TransformState/scale`` bypass that clamp.
+These input paths clamp committed zoom values to the current `zoomRange`. Direct writes to ``CanvasTransform/scale`` bypass that clamp.
 
 ## Programmatic transforms
 
-Use ``TransformState/zoomIn(by:zoomRange:)`` and ``TransformState/zoomOut(by:zoomRange:)`` for toolbar buttons or keyboard commands. Supply the same range you configure with `canvasZoomRange(_:)`. The commands multiply or divide by the same factor, clamp the result and preserve translation and rotation.
+Use ``CanvasTransform/zoomIn(by:zoomRange:)`` and ``CanvasTransform/zoomOut(by:zoomRange:)`` for toolbar buttons or keyboard commands. Supply the same range you configure with `canvasZoomRange(_:)`. The commands multiply or divide by the same factor, clamp the result and preserve translation and rotation.
 
 ```swift
 Button("Zoom In") {
@@ -24,17 +24,17 @@ Button("Zoom Out") {
 }
 ```
 
-Use ``TransformState/zoom(to:zoomRange:)`` for a fixed percentage. It clamps the requested scale and preserves translation and rotation. For example, `transform.zoom(to: 1, zoomRange: zoomRange)` sets actual size when the range includes 100%. Use ``CanvasZoomPresets/standard`` for a ready-made list of scale values and filter the list to the canvas's range when presenting choices.
+Use ``CanvasTransform/zoom(to:zoomRange:)`` for a fixed percentage. It clamps the requested scale and preserves translation and rotation. For example, `transform.zoom(to: 1, zoomRange: zoomRange)` sets actual size when the range includes 100%. Use ``CanvasZoomPresets/standard`` for a ready-made list of scale values and filter the list to the canvas's range when presenting choices.
 
-``ZoomOperation`` resolves fit and fill scales from known canvas and viewport measurements without reading or changing canvas state. ``TransformState/fitted(canvasSize:in:padding:zoomRange:)`` turns that scale into a reset transform: its translation and rotation are zero. Use it for an explicit command such as Fit to View, rather than as a scale-only adjustment to the user's current viewport.
+``ZoomOperation`` resolves fit and fill scales from known canvas and viewport measurements without reading or changing canvas state. ``CanvasTransform/fitted(canvasSize:in:padding:zoomRange:)`` turns that scale into a reset transform: its translation and rotation are zero. Use it for an explicit command such as Fit to View, rather than as a scale-only adjustment to the user's current viewport.
 
 CanvasKit supplies the calculation only. Your app decides when fitting is appropriate, owns the transform binding, and provides both visual padding and zoom-range policy.
 
 ```swift
-@State private var transform = TransformState()
+@State private var transform = CanvasTransform()
 
 Button("Fit to View") {
-  guard let fitted = TransformState.fitted(
+  guard let fitted = CanvasTransform.fitted(
     canvasSize: documentCanvasSize,
     in: viewportSize,
     padding: 24,
@@ -57,7 +57,7 @@ On macOS, add ``CanvasZoomCommands`` to the scene's commands to offer Zoom In, Z
 
 ```swift
 struct CanvasWindow: View {
-  @State private var transform = TransformState()
+  @State private var transform = CanvasTransform()
   private let zoomRange = 0.2...10.0
 
   var body: some View {

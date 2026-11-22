@@ -1,11 +1,11 @@
 //
-//  TransformState+Zoom.swift
+//  CanvasTransform+Zoom.swift
 //  CanvasKit
 //
 //  Created by Dave Coleman on 19/11/2026.
 //
 
-extension TransformState {
+extension CanvasTransform {
 
   /// Sets an absolute scale, preserving translation and rotation.
   ///

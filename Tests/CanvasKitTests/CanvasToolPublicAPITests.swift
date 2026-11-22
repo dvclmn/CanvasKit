@@ -78,7 +78,7 @@ private struct PublicTool: CanvasTool {
 
   func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
     switch context.interaction {
       case .pinch:

@@ -14,14 +14,14 @@ enum Constants {
 
 struct ContentView: View {
   @State private var store: AppHandler = .init()
-  @State private var transform: TransformState
+  @State private var transform: CanvasTransform
   @State private var clipping: CanvasClipping
   @State private var toolSelection: ToolSelection
 
   private let toolConfiguration: ToolConfiguration
 
   init(
-    transform: TransformState = .init(),
+    transform: CanvasTransform = .init(),
     toolConfiguration: ToolConfiguration = .default,
     toolSelection: ToolSelection = .default,
     clipping: CanvasClipping = .clipped,
@@ -65,7 +65,7 @@ struct ContentView: View {
 }
 
 #Preview {
-  @Previewable @State var transform = TransformState(
+  @Previewable @State var transform = CanvasTransform(
     translation: .zero,
     scale: 2,
   )

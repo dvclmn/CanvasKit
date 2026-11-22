@@ -22,5 +22,5 @@ public struct TransformStateEnvironmentModifier: ViewModifier {
 }
 
 extension TransformStateEnvironmentModifier {
-  private var state: TransformState { store.currentTransform }
+  private var state: CanvasTransform { store.currentTransform }
 }

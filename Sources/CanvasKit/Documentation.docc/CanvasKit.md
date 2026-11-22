@@ -11,7 +11,7 @@ trackpad pan and pinch zoom, pointer tap/drag/hover capture, coordinate-space
 mapping, and a small tool system for interpreting pointer input.
 
 Use ``CanvasView`` directly for the simplest setup. Pass a
-``TransformState`` binding when app or document state should own pan and zoom,
+``CanvasTransform`` binding when app or document state should own pan and zoom,
 and pass a ``ToolConfiguration`` when you want to customise the available tools
 or keyboard shortcuts.
 
@@ -33,7 +33,7 @@ or keyboard shortcuts.
 ### Core API
 
 - ``CanvasView``
-- ``TransformState``
+- ``CanvasTransform``
 - ``CoordinateSpaceMapper``
 - ``CanvasPointerStyle``
 

@@ -36,7 +36,7 @@ public struct ZoomTool: CanvasTool {
 
   public func resolveInteraction(
     context: InteractionContext,
-    currentTransform: TransformState,
+    currentTransform: CanvasTransform,
   ) -> ToolResolution {
 
     let adjustment: InteractionAdjustment? =
@@ -70,7 +70,7 @@ public struct ZoomTool: CanvasTool {
   private func deltaDrag(
     _ delta: Size<ViewportSpace>,
     modifiers: EventModifiers,
-    transform: TransformState,
+    transform: CanvasTransform,
   ) -> InteractionAdjustment {
     var factor = ZoomComputation.factorFromDelta(
       delta.cgSize,
@@ -86,7 +86,7 @@ public struct ZoomTool: CanvasTool {
   private func rectDrag(
     from: Point<ViewportSpace>,
     current: Point<ViewportSpace>,
-    transform: TransformState,
+    transform: CanvasTransform,
   ) -> InteractionAdjustment {
 
     let factor = ZoomComputation.factorFromPoints(

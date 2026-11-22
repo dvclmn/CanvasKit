@@ -15,7 +15,7 @@ struct CanvasTransformBindingTests {
 
   @Test @MainActor
   func externalTransformSurvivesCanvasRecreationAndRemainsBidirectional() async throws {
-    let initialTransform = TransformState(
+    let initialTransform = CanvasTransform(
       translation: .init(width: 42, height: -18),
       scale: 2.5,
       rotation: .degrees(17),
@@ -44,7 +44,7 @@ struct CanvasTransformBindingTests {
     #expect(model.transform == initialTransform)
     #expect(firstHandler.currentTransform == initialTransform)
 
-    let localUpdate = TransformState(
+    let localUpdate = CanvasTransform(
       translation: .init(width: -12, height: 28),
       scale: 1.75,
       rotation: .degrees(-9),
@@ -52,7 +52,7 @@ struct CanvasTransformBindingTests {
     firstHandler.currentTransform = localUpdate
     #expect(await waitUntil { model.transform == localUpdate })
 
-    let externalUpdate = TransformState(
+    let externalUpdate = CanvasTransform(
       translation: .init(width: 64, height: 8),
       scale: 3,
       rotation: .degrees(31),
@@ -70,7 +70,7 @@ struct CanvasTransformBindingTests {
     #expect(model.transform == externalUpdate)
     #expect(reconstructedHandler.currentTransform == externalUpdate)
 
-    let reconstructedLocalUpdate = TransformState(
+    let reconstructedLocalUpdate = CanvasTransform(
       translation: .init(width: 5, height: -40),
       scale: 0.8,
       rotation: .degrees(4),
@@ -83,10 +83,10 @@ struct CanvasTransformBindingTests {
 @MainActor
 @Observable
 private final class TransformLifecycleModel {
-  var transform: TransformState
+  var transform: CanvasTransform
   var showsCanvas = true
 
-  init(transform: TransformState) {
+  init(transform: CanvasTransform) {
     self.transform = transform
   }
 }
