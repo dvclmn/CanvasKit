@@ -12,8 +12,7 @@ import Testing
 struct PinchZoomComputationTests {
 
   @Test func proposedZoomIsAnchoredToGestureStart() {
-    let proposed = PinchZoomComputation.proposedZoom(
-      startZoom: 2,
+    let proposed = PinchZoomComputation(startZoom: 2).proposedZoom(
       magnification: 0.5,
     )
 
@@ -23,12 +22,10 @@ struct PinchZoomComputationTests {
   @Test func proposedZoomDoesNotCompoundFromPreviousCommittedZoom() {
     let gestureStartZoom = 1.0
 
-    let zoomedOut = PinchZoomComputation.proposedZoom(
-      startZoom: gestureStartZoom,
+    let zoomedOut = PinchZoomComputation(startZoom: gestureStartZoom).proposedZoom(
       magnification: 0.5,
     )
-    let zoomedBackIn = PinchZoomComputation.proposedZoom(
-      startZoom: gestureStartZoom,
+    let zoomedBackIn = PinchZoomComputation(startZoom: gestureStartZoom).proposedZoom(
       magnification: 0.75,
     )
 
@@ -56,8 +53,7 @@ struct PinchZoomComputationTests {
   }
 
   @Test func invalidInputFallsBackToIdentityMagnification() {
-    let proposed = PinchZoomComputation.proposedZoom(
-      startZoom: 2,
+    let proposed = PinchZoomComputation(startZoom: 2).proposedZoom(
       magnification: .nan,
     )
 
@@ -65,8 +61,7 @@ struct PinchZoomComputationTests {
   }
 
   @Test func zeroMagnificationSaturatesInsteadOfResettingToGestureStart() {
-    let proposed = PinchZoomComputation.proposedZoom(
-      startZoom: 2,
+    let proposed = PinchZoomComputation(startZoom: 2).proposedZoom(
       magnification: 0,
     )
 

@@ -12,6 +12,30 @@ import Testing
 
 struct CanvasInputResolverTests {
 
+  @Test func viewportPinchReversesOnFirstSampleAfterOvershoot() {
+    let scenarios: [(samples: [Double], limit: Double, reversed: Double)] = [
+      ([1.5, 2, 3, 2.99], 4, 4 * exp(-0.01 * log(4.0))),
+      ([0.5, 0.3, 0.1, 0.11], 1, exp(0.01 * log(4.0))),
+    ]
+    for scenario in scenarios {
+      let handler = CanvasHandler(toolConfiguration: nil, currentTransform: .init(scale: 2))
+      var events = ViewportPinchEventAccumulator()
+      for (index, sample) in scenario.samples.enumerated() {
+        guard let event = events.changed(magnification: sample) else {
+          Issue.record("Expected a pinch event")
+          return
+        }
+        handler.processViewportPinch(event, sensitivity: 0.5, modifiers: [], zoomRange: 1...4)
+        let expected = index == scenario.samples.count - 1 ? scenario.reversed : scenario.limit
+        #expect(isNear(handler.currentTransform.scale, expected))
+      }
+      if let release = events.ended(magnification: 1) {
+        handler.processViewportPinch(release, sensitivity: 0.5, modifiers: [], zoomRange: 1...4)
+      }
+      #expect(isNear(handler.currentTransform.scale, scenario.reversed))
+    }
+  }
+
   @Test func viewportPinchHonoursToolResolutionThroughRelease() {
     let point = Point<ViewportSpace>(x: 12, y: 18)
     let scenarios: [(PinchTool, Double, Point<ViewportSpace>?)] = [

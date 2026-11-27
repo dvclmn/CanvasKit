@@ -7,7 +7,7 @@
 
 /// A candidate absolute zoom produced by a pinch gesture.
 ///
-/// CanvasKit calculates ``proposedZoom`` from the gesture's starting zoom,
+/// CanvasKit calculates ``proposedZoom`` from the current pinch anchor,
 /// magnification, and current zoom sensitivity. A pinch resolver can accept
 /// that candidate or return a replacement value. CanvasKit clamps the resolved
 /// value to the current zoom range before committing it.

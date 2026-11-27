@@ -80,7 +80,7 @@ WindowGroup {
 
 ## Pinch zoom
 
-Pinch gestures are backed by SwiftUI `MagnifyGesture`. CanvasKit tracks the gesture start zoom, converts magnification into a proposed absolute zoom, then commits the resolved value.
+Pinch gestures are backed by SwiftUI `MagnifyGesture`. CanvasKit tracks the gesture start zoom, converts magnification into a proposed absolute zoom, then commits the resolved value. Once the zoom reaches either range limit, further movement past that limit updates the pinch anchor. The first sample in the opposite direction moves the canvas away from the limit.
 
 `zoomSensitivity(_:)` controls the response curve on a `0...1` scale. Lower values are gentler; higher values cover more zoom range per gesture.
 

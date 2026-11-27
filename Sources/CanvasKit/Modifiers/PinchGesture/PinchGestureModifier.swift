@@ -21,8 +21,7 @@ public struct PinchGestureModifier: ViewModifier {
   /// Source of truth during the gesture.
   @State private var internalZoom: Double
 
-  /// Zoom level captured at the beginning of the current magnify gesture.
-  @State private var gestureStartZoom: Double = 1
+  @State private var pinch = PinchZoomComputation()
 
   /// Prevents external binding updates from resetting in-progress gestures.
   @State private var isGesturing: Bool = false
@@ -72,13 +71,11 @@ extension PinchGestureModifier {
   private var magnifyGesture: some Gesture {
     MagnifyGesture(minimumScaleDelta: 0.01)
       .onChanged { value in
-        let isGestureStart = !isGesturing
-        if isGestureStart { gestureStartZoom = internalZoom }
+        if !isGesturing { pinch = .init(startZoom: internalZoom) }
 
         isGesturing = true
 
-        let proposedZoom = PinchZoomComputation.proposedZoom(
-          startZoom: gestureStartZoom,
+        let proposedZoom = pinch.proposedZoom(
           magnification: value.magnification,
           sensitivity: zoomSensitivity,
         )
@@ -88,6 +85,10 @@ extension PinchGestureModifier {
             proposedZoom: proposedZoom,
             phase: .changed,
           )
+        )
+        pinch.reanchorIfLimited(
+          proposal: proposedZoom, committed: resolved,
+          magnification: value.magnification, in: zoomRange,
         )
         commitZoom(resolved)
       }
@@ -103,7 +104,6 @@ extension PinchGestureModifier {
         commitZoom(resolved)
 
         isGesturing = false
-        gestureStartZoom = resolved
       }
   }
 
@@ -129,7 +129,6 @@ extension PinchGestureModifier {
 
     let resolved = clamped(value)
     internalZoom = resolved
-    gestureStartZoom = resolved
 
     if let externalZoom, externalZoom.wrappedValue != resolved {
       externalZoom.wrappedValue = resolved
@@ -137,20 +136,42 @@ extension PinchGestureModifier {
   }
 }
 
-enum PinchZoomComputation {
+struct PinchZoomComputation {
+  private var anchorZoom: Double
+  private var anchorMagnification: Double = 1
+
+  init(startZoom: Double = 1) {
+    anchorZoom = startZoom
+  }
+
   static let defaultSensitivity: Double = 0.5
 
-  static func proposedZoom(
-    startZoom: Double,
+  func proposedZoom(
     magnification: Double,
     sensitivity: Double = defaultSensitivity,
   ) -> Double {
-    let safeStartZoom = startZoom.isFiniteAndPositive ? startZoom : 1
+    let safeStartZoom = anchorZoom.isFiniteAndPositive ? anchorZoom : 1
     return safeStartZoom
-      * responseFactor(
+      * Self.responseFactor(
         magnification,
+        from: anchorMagnification,
         sensitivity: sensitivity,
       )
+  }
+
+  /// Discard excess travel only when the proposal pushes past a committed limit.
+  /// In-range proposals keep their anchor even if a resolver snaps the zoom.
+  mutating func reanchorIfLimited(
+    proposal: Double, committed: Double,
+    magnification: Double, in range: ClosedRange<Double>,
+  ) {
+    guard magnification.isFinite else { return }
+    if (committed == range.upperBound && proposal > committed)
+      || (committed == range.lowerBound && proposal < committed)
+    {
+      anchorZoom = committed
+      anchorMagnification = max(magnification, 0)
+    }
   }
 
   static func resolvedZoom(
@@ -163,6 +184,7 @@ enum PinchZoomComputation {
 
   static func responseFactor(
     _ magnification: Double,
+    from anchorMagnification: Double = 1,
     sensitivity: Double = defaultSensitivity,
   ) -> Double {
     guard magnification.isFinite else { return 1 }
@@ -172,7 +194,7 @@ enum PinchZoomComputation {
     guard responseStrength.isFiniteAndPositive else {
       return normalisedMagnification
     }
-    return exp((normalisedMagnification - 1) * responseStrength)
+    return exp((normalisedMagnification - anchorMagnification) * responseStrength)
   }
 
   static func responseStrength(for sensitivity: Double) -> Double {

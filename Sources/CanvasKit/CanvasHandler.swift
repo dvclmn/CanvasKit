@@ -14,7 +14,7 @@ final class CanvasHandler {
   /// Absent when the caller supplies no tool configuration.
   let toolHandler: ToolHandler?
   var pointer: PointerState<ViewportSpace> = .init()
-  private var pinchStartScale: Double = 1
+  private var pinch = PinchZoomComputation()
   private var pointerEventSequence: UInt64 = 0
 
   /// The rich interaction context retained to resolve the current pointer style.
@@ -91,23 +91,30 @@ extension CanvasHandler {
     modifiers: EventModifiers,
     zoomRange: ClosedRange<Double>,
   ) {
-    if event.phase == .began { pinchStartScale = currentTransform.scale }
+    if event.phase == .began {
+      pinch = .init(startZoom: currentTransform.scale.clamped(to: zoomRange))
+    }
 
     // The existing tool contract delivers movement as .changed and finishes
     // with the resolved scale, so release does not reapply raw magnification.
     let scale = event.phase == .ended
       ? currentTransform.scale
-      : PinchZoomComputation.proposedZoom(
-        startZoom: pinchStartScale,
+      : pinch.proposedZoom(
         magnification: event.magnification,
         sensitivity: sensitivity,
       )
-    processInteraction(
+    let committed = processInteraction(
       .pinch(scale: scale),
       phase: event.phase == .began ? .changed : event.phase,
       modifiers: modifiers,
       zoomRange: zoomRange,
     )
+    if event.phase.isActive, let committed {
+      pinch.reanchorIfLimited(
+        proposal: scale, committed: committed.scale,
+        magnification: event.magnification, in: zoomRange,
+      )
+    }
   }
 
   /// Processes one raw input update from CanvasKit's gesture modifiers.
