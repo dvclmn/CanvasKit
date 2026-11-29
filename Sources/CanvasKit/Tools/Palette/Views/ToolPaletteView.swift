@@ -8,10 +8,16 @@
 import SwiftUI
 private import ViewTools
 
-struct CanvasToolPalette: View {
+struct CanvasToolPalette<Footer: View>: View {
   @Environment(CanvasHandler.self) private var store
   @Environment(\.toolPaletteConfiguration) private var configuration
   @Environment(\.disabledPaletteTools) private var disabledTools
+
+  let footer: Footer?
+
+  init(@ViewBuilder footer: () -> Footer) {
+    self.footer = footer()
+  }
 
   var body: some View {
 
@@ -24,10 +30,30 @@ struct CanvasToolPalette: View {
               if let tool = toolHandler.registeredTool(for: id) {
                 ToolButton(tool, handler: toolHandler)
               }
-            case .divider: Divider().padding(.vertical, 4)
+            case .divider: PaletteDivider()
             case .spacer(let minLength): Spacer(minLength: minLength)
             case .action(let action): ActionButton(action)
           }
+        }
+      }
+
+//      if let footer {
+//        PaletteDivider()
+//        footer
+//      }
+
+      if let footer {
+        if #available(macOS 15.0, *) {
+          Group(subviews: footer) { subviews in
+            if !subviews.isEmpty {
+              PaletteDivider()
+              ForEach(subviews) { subview in
+                subview
+              }
+            }
+          }
+        } else {
+          footer
         }
       }
 
@@ -45,6 +71,11 @@ struct CanvasToolPalette: View {
 }
 
 extension CanvasToolPalette {
+
+  @ViewBuilder
+  private func PaletteDivider() -> some View {
+    Divider().padding(.vertical, 4)
+  }
 
   private func toolDisplayName(_ tool: any CanvasTool) -> String {
     let shortcut = store.toolHandler?.shortcut(for: tool.id)
@@ -91,5 +122,11 @@ extension CanvasToolPalette {
         .help("Reset zoom and pan")
 
     }
+  }
+}
+
+extension CanvasToolPalette where Footer == EmptyView {
+  init() {
+    self.footer = nil
   }
 }
