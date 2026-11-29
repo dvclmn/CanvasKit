@@ -9,19 +9,25 @@ import SwiftUI
 
 extension View {
 
-  public func toolPalette(
+  public func toolPalette<T: View>(
     isEnabled: Bool = true,
     alignment: Alignment = .topLeading,
     width: CGFloat? = nil,
     horizontalPadding: CGFloat? = nil,
-
+    disabledTools: Set<CanvasToolID>,
+    content: @ViewBuilder () -> T,
   ) -> some View {
-    toolPalette(
-      isEnabled: isEnabled,
-      alignment: alignment,
-      width: width,
-      horizontalPadding: horizontalPadding,
-      disabledTools: [],
+    self.modifier(
+      ToolPaletteCustomContentModifier(
+        isShowing: isEnabled,
+        configuration: .init(
+          alignment: alignment,
+          width: width ?? ToolPaletteConfiguration.defaultWidth,
+          paddingH: horizontalPadding ?? ToolPaletteConfiguration.defaultPaddingH,
+        ),
+        disabledTools: disabledTools,
+        customContent: content,
+      )
     )
   }
 
@@ -65,4 +71,3 @@ extension View {
     )
   }
 }
-
