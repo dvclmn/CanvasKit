@@ -8,57 +8,20 @@
 import SwiftUI
 private import ViewTools
 
-struct CanvasToolPalette<Footer: View>: View {
-  @Environment(CanvasHandler.self) private var store
+/// The standard capsule and vertical layout for canvas palette controls.
+public struct CanvasToolPalette<Content: View>: View {
   @Environment(\.toolPaletteConfiguration) private var configuration
-  @Environment(\.disabledPaletteTools) private var disabledTools
 
-  let footer: Footer?
+  private let content: Content
 
-  init(@ViewBuilder footer: () -> Footer) {
-    self.footer = footer()
+  public init(@ViewBuilder content: () -> Content) {
+    self.content = content()
   }
 
-  var body: some View {
-
+  public var body: some View {
     VStack(spacing: 0) {
-
-      if let toolHandler = store.toolHandler {
-        ForEach(Array(toolHandler.configuration.paletteItems.enumerated()), id: \.offset) { _, item in
-          switch item {
-            case .tool(let id):
-              if let tool = toolHandler.registeredTool(for: id) {
-                ToolButton(tool, handler: toolHandler)
-              }
-            case .divider: PaletteDivider()
-            case .spacer(let minLength): Spacer(minLength: minLength)
-            case .action(let action): ActionButton(action)
-          }
-        }
-      }
-
-//      if let footer {
-//        PaletteDivider()
-//        footer
-//      }
-
-      if let footer {
-        if #available(macOS 15.0, *) {
-          Group(subviews: footer) { subviews in
-            if !subviews.isEmpty {
-              PaletteDivider()
-              ForEach(subviews) { subview in
-                subview
-              }
-            }
-          }
-        } else {
-          footer
-        }
-      }
-
-    }  // END main vstack
-
+      content
+    }
     .padding(.vertical, configuration.paddingH)
     .padding(.horizontal, configuration.paddingH)
     .frame(width: configuration.width)
@@ -70,15 +33,40 @@ struct CanvasToolPalette<Footer: View>: View {
   }
 }
 
-extension CanvasToolPalette {
+/// The registered canvas tools and palette commands, in their configured order.
+public struct RegisteredCanvasTools: View {
+  @Environment(CanvasHandler.self) private var store: CanvasHandler?
+  @Environment(\.disabledPaletteTools) private var disabledTools
 
-  @ViewBuilder
+  public init() {}
+
+  public var body: some View {
+    if let store, let toolHandler = store.toolHandler {
+      ForEach(Array(toolHandler.configuration.paletteItems.enumerated()), id: \.offset) { _, item in
+        switch item {
+          case .tool(let id):
+            if let tool = toolHandler.registeredTool(for: id) {
+              ToolButton(tool, handler: toolHandler)
+            }
+          case .divider:
+            PaletteDivider()
+          case .spacer(let minLength):
+            Spacer(minLength: minLength)
+          case .action(let action):
+            ActionButton(action, store: store)
+        }
+      }
+    }
+  }
+}
+
+extension RegisteredCanvasTools {
   private func PaletteDivider() -> some View {
     Divider().padding(.vertical, 4)
   }
 
-  private func toolDisplayName(_ tool: any CanvasTool) -> String {
-    let shortcut = store.toolHandler?.shortcut(for: tool.id)
+  private func toolDisplayName(_ tool: any CanvasTool, handler: ToolHandler) -> String {
+    let shortcut = handler.shortcut(for: tool.id)
     let shortcutString = shortcut?.displayString(
       keyStyle: .symbolLiteral,
       modifierStyle: .symbolLiteral,
@@ -104,11 +92,11 @@ extension CanvasToolPalette {
       handler.setCommittedTool(id: tool.id)
     }
     .disabled(disabledTools.contains(tool.id))
-    .help(toolDisplayName(tool))
+    .help(toolDisplayName(tool, handler: handler))
   }
 
   @ViewBuilder
-  private func ActionButton(_ action: ToolPaletteAction) -> some View {
+  private func ActionButton(_ action: ToolPaletteAction, store: CanvasHandler) -> some View {
     switch action {
       case .resetZoomAndPan:
 
@@ -122,11 +110,5 @@ extension CanvasToolPalette {
         .help("Reset zoom and pan")
 
     }
-  }
-}
-
-extension CanvasToolPalette where Footer == EmptyView {
-  init() {
-    self.footer = nil
   }
 }

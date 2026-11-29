@@ -9,28 +9,6 @@ import SwiftUI
 
 extension View {
 
-  public func toolPalette<T: View>(
-    isEnabled: Bool = true,
-    alignment: Alignment = .topLeading,
-    width: CGFloat? = nil,
-    horizontalPadding: CGFloat? = nil,
-    disabledTools: Set<CanvasToolID>,
-    content: @ViewBuilder () -> T,
-  ) -> some View {
-    self.modifier(
-      ToolPaletteCustomContentModifier(
-        isShowing: isEnabled,
-        configuration: .init(
-          alignment: alignment,
-          width: width ?? ToolPaletteConfiguration.defaultWidth,
-          paddingH: horizontalPadding ?? ToolPaletteConfiguration.defaultPaddingH,
-        ),
-        disabledTools: disabledTools,
-        customContent: content,
-      )
-    )
-  }
-
   public func toolPalette(
     isEnabled: Bool = true,
     alignment: Alignment = .topLeading,
@@ -69,5 +47,30 @@ extension View {
         disabledTools: disabledTools,
       )
     )
+  }
+}
+
+extension CanvasView {
+  /// Replaces the built-in palette with content in the canvas's palette overlay.
+  ///
+  /// Compose ``CanvasToolPalette`` and ``RegisteredCanvasTools`` to use the
+  /// standard container and tools alongside custom controls. Apply this
+  /// overload directly to the canvas before applying general view modifiers.
+  public func toolPalette<Palette: View>(
+    isEnabled: Bool = true,
+    alignment: Alignment = .topLeading,
+    width: CGFloat? = nil,
+    horizontalPadding: CGFloat? = nil,
+    disabledTools: Set<CanvasToolID> = [],
+    @ViewBuilder content: () -> Palette,
+  ) -> some View {
+    CanvasViewBody(canvas: self, customPalette: content())
+      .toolPalette(
+        isEnabled: isEnabled,
+        alignment: alignment,
+        width: width,
+        horizontalPadding: horizontalPadding,
+        disabledTools: disabledTools,
+      )
   }
 }

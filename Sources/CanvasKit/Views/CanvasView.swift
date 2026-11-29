@@ -12,16 +12,13 @@ private import ViewTools
 public struct CanvasView<Content, ViewportOverlay>: View
 where Content: View, ViewportOverlay: View {
 
-  @Environment(\.toolPaletteConfiguration) private var configuration
-  @Environment(\.isShowingToolPalette) private var isShowingToolPalette
-
-  @State private var store: CanvasHandler
-
   /// Populated when the caller owns transform state externally.
-  private let externalTransform: Binding<CanvasTransform>?
-  private let externalCoordinateSpaceMapper: Binding<CoordinateSpaceMapper?>?
-  private let externalPointerStyle: Binding<CanvasPointerStyle?>?
-  private let externalToolSelection: Binding<ToolSelection>?
+  fileprivate let externalTransform: Binding<CanvasTransform>?
+  fileprivate let externalCoordinateSpaceMapper: Binding<CoordinateSpaceMapper?>?
+  fileprivate let externalPointerStyle: Binding<CanvasPointerStyle?>?
+  fileprivate let externalToolSelection: Binding<ToolSelection>?
+
+  fileprivate let toolConfiguration: ToolConfiguration?
 
   /// Used only if a user passes in a canvas size value.
   /// Otherwise size is measured internally.
@@ -60,35 +57,87 @@ where Content: View, ViewportOverlay: View {
     self.externalCoordinateSpaceMapper = coordinateSpaceMapper
     self.externalPointerStyle = pointerStyle
     self.externalToolSelection = toolSelection
-    self._store = State(
-      initialValue: .init(
-        toolConfiguration: toolConfiguration,
-        toolSelection: toolSelection?.wrappedValue,
-        currentTransform: transform?.wrappedValue ?? .identity,
-      )
-    )
+    self.toolConfiguration = toolConfiguration
     self.content = content
     self.viewportOverlay = viewportOverlay
   }
 
   public var body: some View {
+    CanvasViewBody<Content, ViewportOverlay, EmptyView>(
+      canvas: self,
+      customPalette: nil,
+    )
+  }
+}
+
+extension CanvasView {
+  public init(
+    size: CGSize? = nil,
+    transform: Binding<CanvasTransform>? = nil,
+    coordinateSpaceMapper: Binding<CoordinateSpaceMapper?>? = nil,
+    pointerStyle: Binding<CanvasPointerStyle?>? = nil,
+    toolConfiguration: ToolConfiguration? = nil,
+    toolSelection: Binding<ToolSelection>? = nil,
+    @ViewBuilder content: @escaping () -> Content,
+  ) where ViewportOverlay == EmptyView {
+    self.init(
+      size: size,
+      transform: transform,
+      coordinateSpaceMapper: coordinateSpaceMapper,
+      pointerStyle: pointerStyle,
+      toolConfiguration: toolConfiguration,
+      toolSelection: toolSelection,
+      content: content,
+      viewportOverlay: { EmptyView() },
+    )
+  }
+}
+
+struct CanvasViewBody<Artwork: View, ViewportOverlay: View, Palette: View>: View {
+  @Environment(\.toolPaletteConfiguration) private var configuration
+  @Environment(\.isShowingToolPalette) private var isShowingToolPalette
+
+  @State private var store: CanvasHandler
+
+  private let canvas: CanvasView<Artwork, ViewportOverlay>
+  private let customPalette: Palette?
+
+  init(canvas: CanvasView<Artwork, ViewportOverlay>, customPalette: Palette?) {
+    self.canvas = canvas
+    self.customPalette = customPalette
+    self._store = State(
+      initialValue: .init(
+        toolConfiguration: canvas.toolConfiguration,
+        toolSelection: canvas.externalToolSelection?.wrappedValue,
+        currentTransform: canvas.externalTransform?.wrappedValue ?? .identity,
+      )
+    )
+  }
+
+  var body: some View {
     @Bindable var store = store
 
-    CanvasCoreView(content: content)
+    CanvasCoreView(content: canvas.content)
 
       // User input modifiers, `onSwipeGesture`, `onTapGesture`, etc.
       // These wrap the canvas only, so their invisible event-capture overlays
       // don't sit above the tool picker.
       .modifier(InteractionModifiers())
-      .overlay { viewportOverlay() }
+      .overlay { canvas.viewportOverlay() }
 
       .canvasPointerStyle(store.pointerStyle)
       
       // Artwork geometry, gestures and overlays share the safe viewport origin.
       .coordinateSpace(.named(ViewportSpace.viewport))
       .overlay(alignment: configuration.alignment) {
-        if isShowingToolPalette && store.hasToolPaletteContent {
-          CanvasToolPalette()
+        if isShowingToolPalette {
+          if let customPalette {
+            customPalette
+          } else if store.hasToolPaletteContent {
+            CanvasToolPalette {
+              RegisteredCanvasTools()
+            }
+          }
         }
       }
 
@@ -103,7 +152,7 @@ where Content: View, ViewportOverlay: View {
       .bindModel(
         debounce: .noDebounce,
         $store.currentTransform,
-        to: externalTransform,
+        to: canvas.externalTransform,
         initially: .viewToModel,
       )
 
@@ -113,23 +162,23 @@ where Content: View, ViewportOverlay: View {
       .bindModel(
         debounce: .noDebounce,
         $store.committedToolSelection,
-        to: externalToolSelection,
+        to: canvas.externalToolSelection,
         initially: .modelToView,
       ) { _ in
         // A parent can later supply an id that is absent from the catalogue.
         // The computed model setter repairs it; reflect that repaired value
         // even when the normalised model value itself did not change.
         let normalisedSelection = store.committedToolSelection
-        guard externalToolSelection?.wrappedValue != normalisedSelection else { return }
-        externalToolSelection?.wrappedValue = normalisedSelection
+        guard canvas.externalToolSelection?.wrappedValue != normalisedSelection else { return }
+        canvas.externalToolSelection?.wrappedValue = normalisedSelection
       }
 
       .syncValue(
-        store.coordinateSpaceMapper(in: explicitCanvasSize),
-        to: externalCoordinateSpaceMapper,
+        store.coordinateSpaceMapper(in: canvas.explicitCanvasSize),
+        to: canvas.externalCoordinateSpaceMapper,
       )
 
-      .syncValue(store.pointerStyle, to: externalPointerStyle)
+      .syncValue(store.pointerStyle, to: canvas.externalPointerStyle)
 
       // Listens for keys pressed based on ToolHandler's `keysToWatch`
       .onCanvasToolKeyboardPress()
@@ -139,43 +188,15 @@ where Content: View, ViewportOverlay: View {
         store.updateModifiers(.init(from: modifiers))
       }
 
-      .environment(\.explicitCanvasSize, explicitCanvasSize)
+      .environment(\.explicitCanvasSize, canvas.explicitCanvasSize)
       .environment(\.canvasInteractionActivity, store.canvasInteractionActivity)
       .environment(\.canvasEffectiveToolID, store.effectiveTool.id)
       .environment(store)
 
       .onDisappear {
-        externalCoordinateSpaceMapper?.wrappedValue = nil
-        externalPointerStyle?.wrappedValue = nil
+        canvas.externalCoordinateSpaceMapper?.wrappedValue = nil
+        canvas.externalPointerStyle?.wrappedValue = nil
       }
 
-  }
-}
-
-extension CanvasView {
-  public init(
-    size: CGSize? = nil,
-    transform: Binding<CanvasTransform>? = nil,
-    coordinateSpaceMapper: Binding<CoordinateSpaceMapper?>? = nil,
-    pointerStyle: Binding<CanvasPointerStyle?>? = nil,
-    toolConfiguration: ToolConfiguration? = nil,
-    toolSelection: Binding<ToolSelection>? = nil,
-    @ViewBuilder content: @escaping () -> Content,
-  ) where ViewportOverlay == EmptyView {
-    self.explicitCanvasSize = size.map { Size<CanvasSpace>(fromCGSize: $0) }
-    self.externalTransform = transform
-    self.externalCoordinateSpaceMapper = coordinateSpaceMapper
-    self.externalPointerStyle = pointerStyle
-    self.externalToolSelection = toolSelection
-
-    self._store = State(
-      initialValue: .init(
-        toolConfiguration: toolConfiguration,
-        toolSelection: toolSelection?.wrappedValue,
-        currentTransform: transform?.wrappedValue ?? .identity,
-      )
-    )
-    self.content = content
-    self.viewportOverlay = { EmptyView() }
   }
 }
