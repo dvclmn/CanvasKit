@@ -12,7 +12,7 @@ struct CanvasArtwork<Content: View>: View {
   @Environment(\.zoomRange) private var zoomRange
   @Environment(\.explicitCanvasSize) private var explicitCanvasSize
 
-  let rounding: Double = 4
+  let rounding: Double = 3
   let lineWidth: Double = 1
 
   @ViewBuilder var content: () -> Content

@@ -1,10 +1,10 @@
 {
-  "originHash" : "980565e5eb8ced785868532af054353ac0fde9d7f94a61fc74865149f23b3ee9",
+  "originHash" : "19995748269326baf9b5af100e13811ae90646a3f130ca1ba34c6925d5aaca88",
   "pins" : [
     {
       "identity" : "swift-docc-plugin",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-docc-plugin",
+      "location" : "https://github.com/swiftlang/swift-docc-plugin",
       "state" : {
         "revision" : "647c708be89f834fa6a6d4945442793a77ddf5b6",
         "version" : "1.5.0"
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dvclmn/ToolKit",
       "state" : {
-        "revision" : "c62262eccc1efd28da1838d41f8290580885f302",
-        "version" : "0.2.0"
+        "revision" : "4c73ad63d31bc033c65b74d894d70ead7e800741",
+        "version" : "0.4.0"
       }
     }
   ],

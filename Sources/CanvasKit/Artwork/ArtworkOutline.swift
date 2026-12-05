@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct ArtworkOutline: View {
-  // @Environment(AppHandler.self) private var store
 
   // Rounding and line width should come in already unzoomed
   let rounding: Double
@@ -32,4 +31,3 @@ struct ArtworkOutline: View {
 
   }
 }
-
