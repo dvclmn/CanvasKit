@@ -49,7 +49,7 @@ Here `documentCanvasSize` is a ``Size`` in ``CanvasSpace`` and `viewportSize` is
 
 ## Displaying zoom
 
-Use StringTools' `scale.displayString(.percent)` to label the current scale or a preset. A scale of `1.0` displays as 100%, and `2.0` displays as 200%. The zoom range determines the allowed scales and which presets to offer.
+Outside the canvas, format `transform.effectiveScale(in: zoomRange)` with StringTools’ `displayString(.percent)`. Inside the canvas, read the same scale from the `zoomClamped` environment value. Changing the range updates the rendered scale and the readout while preserving the raw scale in the transform. A scale of `1.0` displays as 100%, and `2.0` displays as 200%. The zoom range determines the allowed scales and which presets to offer.
 
 ## Menu bar commands
 

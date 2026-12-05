@@ -7,6 +7,14 @@
 
 extension CanvasTransform {
 
+  /// The scale CanvasView renders for the range supplied to `canvasZoomRange(_:)`.
+  /// A non-positive or non-finite scale starts at actual size before clamping.
+  public func effectiveScale(in zoomRange: ClosedRange<Double>) -> Double {
+    let range = zoomRange.clamped(to: Constants.permittedZoomRange)
+    let validScale = scale.isFinite && scale > 0 ? scale : 1
+    return min(max(validScale, range.lowerBound), range.upperBound)
+  }
+
   /// Sets an absolute scale, preserving translation and rotation.
   ///
   /// A scale of `1` is actual size. The requested scale is clamped to the

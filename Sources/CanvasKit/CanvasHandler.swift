@@ -53,24 +53,11 @@ final class CanvasHandler {
 
   private(set) var artworkGeometry: ArtworkGeometry?
   private(set) var latestFeedbackInput: CanvasFeedbackInput?
-  private(set) var feedbackTransformBaseline: UInt64 = 0
   private var feedbackInputSequence: UInt64 = 0
-  private var isApplyingInputTransform = false
-
-  var currentTransform: CanvasTransform = .identity {
-    didSet {
-      // An external transform write must not replay a retained input event.
-      if oldValue != currentTransform {
-        latestFeedbackInput = nil
-        if !isApplyingInputTransform { feedbackTransformBaseline &+= 1 }
-      }
-    }
-  }
 
   init(
     toolConfiguration: ToolConfiguration?,
     toolSelection: ToolSelection? = nil,
-    currentTransform: CanvasTransform = .identity,
   ) {
     self.toolHandler = toolConfiguration.map { configuration in
       ToolHandler(
@@ -78,7 +65,6 @@ final class CanvasHandler {
         selection: toolSelection ?? .init(configuration: configuration),
       )
     }
-    self.currentTransform = currentTransform
   }
 }
 
@@ -90,15 +76,16 @@ extension CanvasHandler {
     sensitivity: Double,
     modifiers: EventModifiers,
     zoomRange: ClosedRange<Double>,
+    transform: Binding<CanvasTransform>,
   ) {
     if event.phase == .began {
-      pinch = .init(startZoom: currentTransform.scale.clamped(to: zoomRange))
+      pinch = .init(startZoom: transform.wrappedValue.effectiveScale(in: zoomRange))
     }
 
     // The existing tool contract delivers movement as .changed and finishes
     // with the resolved scale, so release does not reapply raw magnification.
     let scale = event.phase == .ended
-      ? currentTransform.scale
+      ? transform.wrappedValue.effectiveScale(in: zoomRange)
       : pinch.proposedZoom(
         magnification: event.magnification,
         sensitivity: sensitivity,
@@ -108,6 +95,7 @@ extension CanvasHandler {
       phase: event.phase == .began ? .changed : event.phase,
       modifiers: modifiers,
       zoomRange: zoomRange,
+      transform: transform,
     )
     if event.phase.isActive, let committed {
       pinch.reanchorIfLimited(
@@ -134,6 +122,7 @@ extension CanvasHandler {
     phase: InteractionPhase,
     modifiers: EventModifiers,
     zoomRange: ClosedRange<Double>,
+    transform: Binding<CanvasTransform>,
   ) -> CanvasTransform? {
 
     let unresolvedContext = InteractionContext(
@@ -148,22 +137,33 @@ extension CanvasHandler {
 
     recordAcceptedInteraction(context)
 
-    let previousTransform = currentTransform
-    let adjustment = resolvedAdjustment(for: context)
+    let previousTransform = transform.wrappedValue
+    var visibleTransform = previousTransform
+    visibleTransform.scale = previousTransform.effectiveScale(in: zoomRange)
+    let adjustment = CanvasInputResolver(
+      context: context,
+      effectiveTool: effectiveTool,
+    ).resolve(transform: visibleTransform)
     let committedTransform = applyResolvedAdjustment(
       adjustment,
       zoomRange: zoomRange,
+      transform: transform,
     )
 
     if let committedTransform,
-      committedTransform != previousTransform,
-      phase != .cancelled
+      committedTransform != previousTransform
     {
-      feedbackInputSequence &+= 1
-      latestFeedbackInput = .init(
-        sequence: feedbackInputSequence,
-        current: committedTransform,
-      )
+      if phase == .cancelled {
+        latestFeedbackInput = nil
+      } else {
+        feedbackInputSequence &+= 1
+        latestFeedbackInput = CanvasFeedbackInput(
+          sequence: feedbackInputSequence,
+          previous: previousTransform,
+          current: committedTransform,
+          precedingInput: latestFeedbackInput,
+        )
+      }
     }
 
     recordPublicPointerInput(from: context)
@@ -181,31 +181,22 @@ extension CanvasHandler {
     updateActiveInteraction(with: context)
   }
 
-  private func resolvedAdjustment(
-    for context: InteractionContext
-  ) -> InteractionAdjustment? {
-    CanvasInputResolver(
-      context: context,
-      effectiveTool: effectiveTool,
-      transform: currentTransform,
-    ).resolve()
-  }
-
   private func applyResolvedAdjustment(
     _ adjustment: InteractionAdjustment?,
     zoomRange: ClosedRange<Double>,
+    transform: Binding<CanvasTransform>,
   ) -> CanvasTransform? {
     guard let adjustment else { return nil }
 
     switch adjustment {
       case .transform(let update):
-        var nextTransform = update.updatedState(currentTransform)
-        nextTransform.scale = nextTransform.scale.clamped(to: zoomRange)
+        let current = transform.wrappedValue
+        var nextTransform = update.updatedState(current)
+        nextTransform.scale = nextTransform.effectiveScale(in: zoomRange)
 
-        isApplyingInputTransform = true
-        currentTransform = nextTransform
-        isApplyingInputTransform = false
-        return nextTransform
+        guard nextTransform != current else { return current }
+        transform.wrappedValue = nextTransform
+        return transform.wrappedValue
 
       case .pointer(let update):
         applyPointerStateUpdate(update)
@@ -279,7 +270,6 @@ extension CanvasHandler {
     let resolvedContext = CanvasInputResolver(
       context: context,
       effectiveTool: effectiveTool,
-      transform: currentTransform,
     ).resolvedContext()
 
     switch context.interaction.kind {
@@ -407,7 +397,6 @@ extension CanvasHandler {
     let resolvedContext = CanvasInputResolver(
       context: context,
       effectiveTool: effectiveTool,
-      transform: currentTransform,
     ).resolvedContext()
 
     return effectiveTool.resolvePointerStyle(context: resolvedContext)

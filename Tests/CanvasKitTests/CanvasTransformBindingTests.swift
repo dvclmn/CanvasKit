@@ -9,7 +9,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import CanvasKit
+@_spi(Internal) @testable import CanvasKit
 
 struct CanvasTransformBindingTests {
 
@@ -22,6 +22,61 @@ struct CanvasTransformBindingTests {
     )
     let model = TransformLifecycleModel(transform: initialTransform)
     let recorder = TransformHandlerRecorder()
+    let window = host(model, recorder: recorder)
+    defer { window.close() }
+
+    #expect(await waitUntil { recorder.handlers.count == 1 })
+    let firstHandler = try #require(recorder.handlers.first)
+    #expect(model.transform == initialTransform)
+    #expect(await waitUntil { recorder.zoom == initialTransform.scale })
+
+    let pinch = try #require(recorder.pinch)
+    pinch(1.75)
+    #expect(model.transform.scale == 1.75)
+    #expect(model.transform.translation == initialTransform.translation)
+    #expect(model.transform.rotation == initialTransform.rotation)
+    #expect(await waitUntil { recorder.zoom == 1.75 })
+
+    let externalUpdate = CanvasTransform(translation: .init(width: 64, height: 8), scale: 4)
+    model.transform = externalUpdate
+    #expect(await waitUntil { recorder.zoom == 4 && model.mapper?.zoom == 4 })
+
+    model.zoomRange = 0.5...2
+    #expect(await waitUntil { recorder.zoom == 2 && model.mapper?.zoom == 2 })
+    #expect(model.transform == externalUpdate)
+
+    model.showsCanvas = false
+    #expect(await waitUntil { recorder.disappearedHandlers.count == 1 })
+    model.showsCanvas = true
+
+    #expect(await waitUntil { recorder.handlers.count == 2 })
+    let reconstructedHandler = try #require(recorder.handlers.last)
+    #expect(firstHandler !== reconstructedHandler)
+    #expect(model.transform == externalUpdate)
+    #expect(await waitUntil { recorder.zoom == 2 && model.mapper?.zoom == 2 })
+    let recreatedPinch = try #require(recorder.pinch)
+    recreatedPinch(0.8)
+    #expect(model.transform.scale == 0.8)
+    #expect(await waitUntil { recorder.zoom == 0.8 })
+  }
+
+  @Test @MainActor
+  func omittedBindingKeepsGestureZoomLocally() async throws {
+    let model = TransformLifecycleModel(transform: .init(scale: 4))
+    model.usesLocalTransform = true
+    let recorder = TransformHandlerRecorder()
+    let window = host(model, recorder: recorder)
+    defer { window.close() }
+
+    #expect(await waitUntil { recorder.zoom == 1 && model.mapper?.zoom == 1 })
+    let pinch = try #require(recorder.pinch)
+    pinch(2)
+    #expect(await waitUntil { recorder.zoom == 2 && model.mapper?.zoom == 2 })
+    #expect(model.transform.scale == 4)
+  }
+
+  @MainActor
+  private func host(_ model: TransformLifecycleModel, recorder: TransformHandlerRecorder) -> NSWindow {
     let hostingView = NSHostingView(
       rootView: TransformLifecycleHost(model: model, recorder: recorder)
     )
@@ -34,49 +89,7 @@ struct CanvasTransformBindingTests {
     window.isReleasedWhenClosed = false
     window.contentView = hostingView
     window.orderFrontRegardless()
-    defer {
-      window.orderOut(nil)
-      window.contentView = nil
-    }
-
-    #expect(await waitUntil { recorder.handlers.count == 1 })
-    let firstHandler = try #require(recorder.handlers.first)
-    #expect(model.transform == initialTransform)
-    #expect(firstHandler.currentTransform == initialTransform)
-
-    let localUpdate = CanvasTransform(
-      translation: .init(width: -12, height: 28),
-      scale: 1.75,
-      rotation: .degrees(-9),
-    )
-    firstHandler.currentTransform = localUpdate
-    #expect(await waitUntil { model.transform == localUpdate })
-
-    let externalUpdate = CanvasTransform(
-      translation: .init(width: 64, height: 8),
-      scale: 3,
-      rotation: .degrees(31),
-    )
-    model.transform = externalUpdate
-    #expect(await waitUntil { firstHandler.currentTransform == externalUpdate })
-
-    model.showsCanvas = false
-    #expect(await waitUntil { recorder.disappearedHandlers.count == 1 })
-    model.showsCanvas = true
-
-    #expect(await waitUntil { recorder.handlers.count == 2 })
-    let reconstructedHandler = try #require(recorder.handlers.last)
-    #expect(firstHandler !== reconstructedHandler)
-    #expect(model.transform == externalUpdate)
-    #expect(reconstructedHandler.currentTransform == externalUpdate)
-
-    let reconstructedLocalUpdate = CanvasTransform(
-      translation: .init(width: 5, height: -40),
-      scale: 0.8,
-      rotation: .degrees(4),
-    )
-    reconstructedHandler.currentTransform = reconstructedLocalUpdate
-    #expect(await waitUntil { model.transform == reconstructedLocalUpdate })
+    return window
   }
 }
 
@@ -84,7 +97,10 @@ struct CanvasTransformBindingTests {
 @Observable
 private final class TransformLifecycleModel {
   var transform: CanvasTransform
+  var usesLocalTransform = false
   var showsCanvas = true
+  var zoomRange = 0.2...10.0
+  var mapper: CoordinateSpaceMapper?
 
   init(transform: CanvasTransform) {
     self.transform = transform
@@ -93,6 +109,8 @@ private final class TransformLifecycleModel {
 
 @MainActor
 private final class TransformHandlerRecorder {
+  var zoom: Double?
+  var pinch: ((Double) -> Void)?
   private(set) var handlers: [CanvasHandler] = []
   private(set) var disappearedHandlers: [CanvasHandler] = []
 
@@ -116,25 +134,41 @@ private struct TransformLifecycleHost: View {
       if model.showsCanvas {
         CanvasView(
           size: CGSize(width: 200, height: 120),
-          transform: $model.transform,
+          transform: model.usesLocalTransform ? nil : $model.transform,
+          coordinateSpaceMapper: $model.mapper,
         ) {
           TransformHandlerProbe(recorder: recorder)
         }
+        .canvasZoomRange(model.zoomRange)
       }
     }
   }
 }
 
 private struct TransformHandlerProbe: View {
+  @Environment(\.canvasTransform) private var transform
+  @Environment(\.zoomClamped) private var zoom
+  @Environment(\.zoomRange) private var zoomRange
   @Environment(CanvasHandler.self) private var handler
   let recorder: TransformHandlerRecorder
 
   var body: some View {
     Color.clear
       .onAppear {
+        recorder.pinch = { scale in
+          handler.processInteraction(
+            .pinch(scale: scale),
+            phase: .changed,
+            modifiers: [],
+            zoomRange: zoomRange,
+            transform: transform,
+          )
+        }
         recorder.recordAppearance(of: handler)
       }
+      .onChange(of: zoom, initial: true) { recorder.zoom = zoom }
       .onDisappear {
+        recorder.pinch = nil
         recorder.recordDisappearance(of: handler)
       }
   }

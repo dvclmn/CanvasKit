@@ -75,32 +75,29 @@ struct CanvasFeedbackTracker {
   ) -> Bool {
     guard let target, target.isFinite, target > 0,
       tolerance.isFinite, tolerance >= 0, tolerance < 1,
-      context.zoomRange.contains(target),
-      context.transform.scale.isFinite, context.transform.scale > 0
+      context.zoomRange.contains(target)
     else {
       zoomLatches[index] = nil
       return false
     }
 
-    let distance = abs(context.transform.scale / target - 1)
+    let scale = context.transform.effectiveScale(in: context.zoomRange)
+    let distance = abs(scale / target - 1)
     let isNear = distance <= tolerance
     let latch = zoomLatches[index]
     let targetChanged = latch.map { $0.target != target || $0.tolerance != tolerance } ?? false
     guard let previous, !geometryChanged,
       !targetChanged,
       previous.zoomRange == context.zoomRange,
-      previous.transformBaseline == context.transformBaseline,
       let input = context.input,
       input.sequence != previous.input?.sequence,
-      input.current == context.transform,
-      previous.transform.scale.isFinite, previous.transform.scale > 0,
-      previous.transform.scale != input.current.scale
+      input.current == context.transform
     else {
       // A layout, configuration or external transform change establishes a
       // baseline. Unrelated context changes must preserve an existing latch.
       if previous == nil || geometryChanged || targetChanged || context.input == nil
         || previous?.zoomRange != context.zoomRange
-        || previous?.transformBaseline != context.transformBaseline
+        || previous?.transform != context.transform
       {
         zoomLatches[index] = .init(target: target, tolerance: tolerance, isLatched: isNear)
       }
@@ -109,11 +106,18 @@ struct CanvasFeedbackTracker {
 
     // Compare observed samples, so coalescing several monotonic input updates
     // does not lose a crossing that preceded the most recent raw input sample.
-    let previousScale = previous.transform.scale
-    let wasLatched = latch?.isLatched ?? (abs(previousScale / target - 1) <= tolerance)
-    let crossed = (previousScale < target && input.current.scale >= target)
-      || (previousScale > target && input.current.scale <= target)
-    let shouldFire = !wasLatched && (isNear || crossed)
+    let start: CanvasTransform
+    if let observed = previous.input, observed.firstSequence == input.firstSequence {
+      start = observed.current
+    } else {
+      start = input.start
+    }
+    let previousScale = start.effectiveScale(in: context.zoomRange)
+    let startedNear = abs(previousScale / target - 1) <= tolerance
+    let wasLatched = start == previous.transform ? (latch?.isLatched ?? startedNear) : startedNear
+    let crossed = (previousScale < target && scale >= target)
+      || (previousScale > target && scale <= target)
+    let shouldFire = previousScale != scale && !wasLatched && (isNear || crossed)
     // A large step can cross and leave the band in one sample. It should be
     // ready for a genuine reverse crossing on the next sample.
     zoomLatches[index] = .init(

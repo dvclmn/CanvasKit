@@ -16,6 +16,8 @@ struct InteractionModifiers: ViewModifier {
 
   @Environment(\.zoomSensitivity) private var zoomSensitivity
 
+  @Binding var transform: CanvasTransform
+
   func body(content: Content) -> some View {
     let dragConfiguration = store.effectiveTool.dragConfiguration
 
@@ -28,6 +30,7 @@ struct InteractionModifiers: ViewModifier {
           phase: event.phase,
           modifiers: event.modifiers,
           zoomRange: zoomRange,
+          transform: $transform,
         )
       }
 
@@ -37,6 +40,7 @@ struct InteractionModifiers: ViewModifier {
           sensitivity: zoomSensitivity,
           modifiers: modifiers,
           zoomRange: zoomRange,
+          transform: $transform,
         )
       }
 
@@ -54,6 +58,7 @@ struct InteractionModifiers: ViewModifier {
           phase: phase.interactionPhase,
           modifiers: modifiers,
           zoomRange: zoomRange,
+          transform: $transform,
         )
       }
 
@@ -64,6 +69,7 @@ struct InteractionModifiers: ViewModifier {
           phase: .ended,
           modifiers: modifiers,
           zoomRange: zoomRange,
+          transform: $transform,
         )
       }
 
@@ -90,6 +96,7 @@ struct InteractionModifiers: ViewModifier {
           phase: phase,
           modifiers: modifiers,
           zoomRange: zoomRange,
+          transform: $transform,
         )
       }
   }

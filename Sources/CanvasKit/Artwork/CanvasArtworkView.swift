@@ -9,7 +9,9 @@ import SwiftUI
 
 struct CanvasArtwork<Content: View>: View {
   @Environment(CanvasHandler.self) private var store
-  @Environment(\.zoomRange) private var zoomRange
+  @Environment(\.zoomClamped) private var zoom
+  @Environment(\.rotation) private var rotation
+  @Environment(\.panOffset) private var panOffset
   @Environment(\.explicitCanvasSize) private var explicitCanvasSize
 
   let rounding: Double = 3
@@ -20,7 +22,7 @@ struct CanvasArtwork<Content: View>: View {
   var body: some View {
 
     ArtworkDecomposed(
-      rounding: unZoomed(rounding),
+      rounding: rounding / zoom,
       explicitCanvasSize: explicitCanvasSize,
       content: content,
     )
@@ -40,8 +42,8 @@ struct CanvasArtwork<Content: View>: View {
     // Visual indication of Canvas artwork bounds.
     .overlay {
       ArtworkOutline(
-        rounding: unZoomed(rounding),
-        lineWidth: unZoomed(lineWidth)
+        rounding: rounding / zoom,
+        lineWidth: lineWidth / zoom
       )
     }
 
@@ -49,23 +51,16 @@ struct CanvasArtwork<Content: View>: View {
     .coordinateSpace(.named(CanvasSpace.canvas))
 
     // Important: For transforms the order needs to be 1. Scale, 2. Rotation, 3. Offset.
-    .scaleEffect(store.currentTransform.scale.clamped(to: zoomRange))
+    .scaleEffect(zoom)
 
     // Rotation is modelled but not yet wired to user input.
-    .rotationEffect(store.currentTransform.rotation, anchor: .center)
-    .offset(store.currentTransform.translation.cgSize)
+    .rotationEffect(rotation, anchor: .center)
+    .offset(panOffset)
 
     .frame(
       maxWidth: .infinity,
       maxHeight: .infinity,
       alignment: Constants.canvasAlignment,
     )
-  }
-}
-
-extension CanvasArtwork {
-
-  private func unZoomed(_ value: Double) -> Double {
-    value.removingZoom(store.currentTransform.scale, across: zoomRange)
   }
 }

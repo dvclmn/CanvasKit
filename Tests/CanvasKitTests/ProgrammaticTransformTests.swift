@@ -11,6 +11,18 @@ import Testing
 
 struct ProgrammaticTransformTests {
 
+  @Test(arguments: [0.0, -1, .nan, .infinity, -.infinity])
+  func invalidScalesUseActualSizeClampedToTheConfiguredRange(_ raw: Double) {
+    let transform = CanvasTransform(scale: raw)
+    #expect(transform.effectiveScale(in: 0.5...2) == 1)
+    #expect(transform.effectiveScale(in: 2...4) == 2)
+  }
+
+  @Test func effectiveScaleRespectsThePermittedCanvasRange() {
+    #expect(CanvasTransform(scale: 150).effectiveScale(in: 1...200) == 90)
+    #expect(CanvasTransform(scale: 0.001).effectiveScale(in: 0...1) == 0.05)
+  }
+
   @Test func operationsResolveToExpectedScales() throws {
     let canvas = Size<CanvasSpace>(width: 400, height: 200)
     let viewport = Size<ViewportSpace>(width: 800, height: 600)

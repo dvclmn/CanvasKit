@@ -12,31 +12,32 @@ import Testing
 
 struct CanvasInputResolverTests {
 
-  @Test func viewportPinchReversesOnFirstSampleAfterOvershoot() {
+  @Test @MainActor func viewportPinchReversesOnFirstSampleAfterOvershoot() {
     let scenarios: [(samples: [Double], limit: Double, reversed: Double)] = [
       ([1.5, 2, 3, 2.99], 4, 4 * exp(-0.01 * log(4.0))),
       ([0.5, 0.3, 0.1, 0.11], 1, exp(0.01 * log(4.0))),
     ]
     for scenario in scenarios {
-      let handler = CanvasHandler(toolConfiguration: nil, currentTransform: .init(scale: 2))
+      let handler = CanvasHandler(toolConfiguration: nil)
+      let transform = TestTransform(scale: 2).binding
       var events = ViewportPinchEventAccumulator()
       for (index, sample) in scenario.samples.enumerated() {
         guard let event = events.changed(magnification: sample) else {
           Issue.record("Expected a pinch event")
           return
         }
-        handler.processViewportPinch(event, sensitivity: 0.5, modifiers: [], zoomRange: 1...4)
+        handler.processViewportPinch(event, sensitivity: 0.5, modifiers: [], zoomRange: 1...4, transform: transform)
         let expected = index == scenario.samples.count - 1 ? scenario.reversed : scenario.limit
-        #expect(isNear(handler.currentTransform.scale, expected))
+        #expect(isNear(transform.wrappedValue.scale, expected))
       }
       if let release = events.ended(magnification: 1) {
-        handler.processViewportPinch(release, sensitivity: 0.5, modifiers: [], zoomRange: 1...4)
+        handler.processViewportPinch(release, sensitivity: 0.5, modifiers: [], zoomRange: 1...4, transform: transform)
       }
-      #expect(isNear(handler.currentTransform.scale, scenario.reversed))
+      #expect(isNear(transform.wrappedValue.scale, scenario.reversed))
     }
   }
 
-  @Test func viewportPinchHonoursToolResolutionThroughRelease() {
+  @Test @MainActor func viewportPinchHonoursToolResolutionThroughRelease() {
     let point = Point<ViewportSpace>(x: 12, y: 18)
     let scenarios: [(PinchTool, Double, Point<ViewportSpace>?)] = [
       (.consumed, 2, nil),
@@ -47,14 +48,14 @@ struct CanvasInputResolverTests {
     for (tool, expectedScale, expectedTap) in scenarios {
       let handler = CanvasHandler(
         toolConfiguration: .init(tools: [tool], bindings: []),
-        currentTransform: .init(scale: 2),
       )
+      let transform = TestTransform(scale: 2).binding
       for phase in [InteractionPhase.began, .changed, .ended] {
         handler.processViewportPinch(
           .init(magnification: 1.25, magnificationDelta: 1, phase: phase),
-          sensitivity: 0.5, modifiers: [], zoomRange: 1...4,
+          sensitivity: 0.5, modifiers: [], zoomRange: 1...4, transform: transform,
         )
-        #expect(isNear(handler.currentTransform.scale, expectedScale))
+        #expect(isNear(transform.wrappedValue.scale, expectedScale))
         #expect(handler.pointer.tap?.location == expectedTap)
       }
       #expect(handler.canvasInteractionActivity == .none)
@@ -100,10 +101,9 @@ struct CanvasInputResolverTests {
     let resolver = CanvasInputResolver(
       context: context,
       effectiveTool: IntentRoutingTool(),
-      transform: .identity,
     )
 
-    #expect(resolvedScale(from: resolver.resolve()) == 3)
+    #expect(resolvedScale(from: resolver.resolve(transform: .identity)) == 3)
   }
 
   @Test func equalSpecificityPreservesCapabilityDeclarationOrder() throws {
@@ -130,10 +130,9 @@ struct CanvasInputResolverTests {
     let resolver = CanvasInputResolver(
       context: context,
       effectiveTool: OptionMarqueeTool(),
-      transform: .identity,
     )
 
-    #expect(resolver.resolve() == nil)
+    #expect(resolver.resolve(transform: .identity) == nil)
   }
 
   @Test func activeDragRetainsItsInitiallyResolvedIntent() {
@@ -145,7 +144,8 @@ struct CanvasInputResolverTests {
       marqueeInteraction,
       phase: .began,
       modifiers: [.option],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
     #expect(handler.pointerStyleContext?.intent == .zoom)
 
@@ -153,7 +153,8 @@ struct CanvasInputResolverTests {
       marqueeInteraction,
       phase: .changed,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
     #expect(handler.pointerStyleContext?.intent == .zoom)
   }

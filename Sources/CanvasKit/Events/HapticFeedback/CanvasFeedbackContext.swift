@@ -29,7 +29,6 @@ public struct CanvasFeedbackContext: Equatable, Sendable {
   // Input provenance is separate from activity: hover can remain active during
   // programmatic updates, and a final zoom sample can arrive as a gesture ends.
   let input: CanvasFeedbackInput?
-  let transformBaseline: UInt64
 
   /// The unrotated fit scale, using the same padding policy as ``ZoomOperation``.
   /// This does not imply that the artwork is centred, and is not range-clamped.
@@ -46,4 +45,21 @@ public struct CanvasFeedbackContext: Equatable, Sendable {
 struct CanvasFeedbackInput: Equatable, Sendable {
   let sequence: UInt64
   let current: CanvasTransform
+
+  // Keep the start of an uninterrupted run so coalesced input can still
+  // cross a milestone without attributing an intervening external jump to it.
+  let firstSequence: UInt64
+  let start: CanvasTransform
+
+  init(sequence: UInt64, previous: CanvasTransform, current: CanvasTransform, precedingInput: Self?) {
+    self.sequence = sequence
+    self.current = current
+    if let precedingInput, precedingInput.current == previous {
+      self.firstSequence = precedingInput.firstSequence
+      self.start = precedingInput.start
+    } else {
+      self.firstSequence = sequence
+      self.start = previous
+    }
+  }
 }

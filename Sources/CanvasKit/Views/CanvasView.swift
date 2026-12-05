@@ -97,6 +97,7 @@ struct CanvasViewBody<Artwork: View, ViewportOverlay: View, Palette: View>: View
   @Environment(\.toolPaletteConfiguration) private var configuration
   @Environment(\.isShowingToolPalette) private var isShowingToolPalette
 
+  @State private var localTransform = CanvasTransform.identity
   @State private var store: CanvasHandler
 
   private let canvas: CanvasView<Artwork, ViewportOverlay>
@@ -109,20 +110,20 @@ struct CanvasViewBody<Artwork: View, ViewportOverlay: View, Palette: View>: View
       initialValue: .init(
         toolConfiguration: canvas.toolConfiguration,
         toolSelection: canvas.externalToolSelection?.wrappedValue,
-        currentTransform: canvas.externalTransform?.wrappedValue ?? .identity,
       )
     )
   }
 
   var body: some View {
     @Bindable var store = store
+    let transform = canvas.externalTransform ?? $localTransform
 
     CanvasCoreView(content: canvas.content)
 
       // User input modifiers, `onSwipeGesture`, `onTapGesture`, etc.
       // These wrap the canvas only, so their invisible event-capture overlays
       // don't sit above the tool picker.
-      .modifier(InteractionModifiers())
+      .modifier(InteractionModifiers(transform: transform))
       .overlay { canvas.viewportOverlay() }
 
       .canvasPointerStyle(store.pointerStyle)
@@ -144,17 +145,9 @@ struct CanvasViewBody<Artwork: View, ViewportOverlay: View, Palette: View>: View
       // Adds canvas transform and mapped pointer values to the Environment (for internal use only)
       .modifier(TransformStateEnvironmentModifier())
       .modifier(PointerEnvironmentModifier())
-      .modifier(CanvasFeedbackEnvironmentModifier())
+      .modifier(CanvasFeedbackEnvironmentModifier(transform: transform))
 
-      // The external binding owns the transform when supplied. On appearance,
-      // hydrate this CanvasView's newly created handler from that value; then
-      // keep local interaction updates and external programmatic updates in sync.
-      .bindModel(
-        debounce: .noDebounce,
-        $store.currentTransform,
-        to: canvas.externalTransform,
-        initially: .viewToModel,
-      )
+      .environment(\.canvasTransform, transform)
 
       // The parent owns committed selection when a binding is supplied. The
       // handler was seeded from that binding in init; model-to-view initial

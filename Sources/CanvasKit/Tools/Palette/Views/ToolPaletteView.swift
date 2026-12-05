@@ -36,6 +36,7 @@ public struct CanvasToolPalette<Content: View>: View {
 /// The registered canvas tools and palette commands, in their configured order.
 public struct RegisteredCanvasTools: View {
   @Environment(CanvasHandler.self) private var store: CanvasHandler?
+  @Environment(\.canvasTransform) private var transform
   @Environment(\.disabledPaletteTools) private var disabledTools
 
   public init() {}
@@ -53,7 +54,7 @@ public struct RegisteredCanvasTools: View {
           case .spacer(let minLength):
             Spacer(minLength: minLength)
           case .action(let action):
-            ActionButton(action, store: store)
+            ActionButton(action)
         }
       }
     }
@@ -96,7 +97,7 @@ extension RegisteredCanvasTools {
   }
 
   @ViewBuilder
-  private func ActionButton(_ action: ToolPaletteAction, store: CanvasHandler) -> some View {
+  private func ActionButton(_ action: ToolPaletteAction) -> some View {
     switch action {
       case .resetZoomAndPan:
 
@@ -104,8 +105,10 @@ extension RegisteredCanvasTools {
           "Re-centre artwork",
           systemImage: "viewfinder",
         ) {
-          store.currentTransform.scale = 1.0
-          store.currentTransform.translation = .zero
+          var centred = transform.wrappedValue
+          centred.scale = 1
+          centred.translation = .zero
+          transform.wrappedValue = centred
         }
         .help("Reset zoom and pan")
 

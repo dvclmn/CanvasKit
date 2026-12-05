@@ -10,7 +10,8 @@ import SwiftUI
 public struct CanvasTransform: Sendable, Equatable {
   public var translation: Size<ViewportSpace>
 
-  /// The raw scale. Use ``zoom(to:zoomRange:)`` to set a bounded scale,
+  /// The raw scale. Read ``effectiveScale(in:)`` for a zoom readout.
+  /// Use ``zoom(to:zoomRange:)`` to set a bounded scale,
   /// or ``zoomIn(by:zoomRange:)`` and ``zoomOut(by:zoomRange:)`` to step it.
   public var scale: Double
   public var rotation: Angle

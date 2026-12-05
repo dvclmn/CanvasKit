@@ -20,7 +20,8 @@ struct ActiveInteractionTests {
       .pinch(scale: 1.2),
       phase: .began,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     #expect(handler.activeInteraction.contains(.pinch))
@@ -31,7 +32,8 @@ struct ActiveInteractionTests {
       .pinch(scale: 1.0),
       phase: .ended,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     #expect(!handler.activeInteraction.contains(.pinch))
@@ -46,14 +48,16 @@ struct ActiveInteractionTests {
       .pinch(scale: 1.2),
       phase: .changed,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     _ = handler.processInteraction(
       .hover(.init(x: 20, y: 30)),
       phase: .changed,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     #expect(handler.activeInteraction.contains(.pinch))
@@ -79,7 +83,8 @@ struct ActiveInteractionTests {
       .swipe(delta: .init(width: 4, height: 6)),
       phase: .began,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     #expect(handler.canvasInteractionActivity.isSwipeActive)
@@ -95,7 +100,8 @@ struct ActiveInteractionTests {
       .swipe(delta: .init(width: 8, height: 10)),
       phase: .changed,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     let changesAfterContextUpdate = observedChanges.withLock { $0 }
@@ -105,7 +111,8 @@ struct ActiveInteractionTests {
       .swipe(delta: .zero),
       phase: .ended,
       modifiers: [],
-      zoomRange: Constants.zoomRange
+      zoomRange: Constants.zoomRange,
+      transform: .constant(.identity),
     )
 
     let changesAfterEnding = observedChanges.withLock { $0 }

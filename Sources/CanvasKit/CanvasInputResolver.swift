@@ -12,12 +12,11 @@ import SwiftUI
 struct CanvasInputResolver {
   let context: InteractionContext
   let effectiveTool: (any CanvasTool)?
-  let transform: CanvasTransform
 }
 
 extension CanvasInputResolver {
 
-  func resolve() -> InteractionAdjustment? {
+  func resolve(transform: CanvasTransform) -> InteractionAdjustment? {
     if let tool = effectiveTool,
       let toolContext = resolvedToolContext(for: tool)
     {

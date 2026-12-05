@@ -5,7 +5,6 @@
 //  Created by Dave Coleman on 21/4/2026.
 //
 
-private import CoreTools
 import SwiftUI
 
 // MARK: - General
@@ -50,6 +49,8 @@ extension EnvironmentValues {
 // MARK: - Transform
 extension EnvironmentValues {
 
+  @Entry var canvasTransform: Binding<CanvasTransform> = .constant(.identity)
+
   @Entry public var panOffset: CGSize = .zero
   @Entry public var rotation: Angle = .zero
 
@@ -60,10 +61,9 @@ extension EnvironmentValues {
   @Entry @_spi(Internal) public var zoomRange: ClosedRange<Double> = 0.2...10
   @Entry @_spi(Internal) public var zoomSensitivity: Double = 0.5
 
-  /// Returns `1.0` if `zoomLevel` is less than zero or NaN/infinite
+  /// The scale used to render artwork in the configured zoom range.
   public var zoomClamped: Double {
-    guard zoomLevel.isFiniteAndPositive else { return 1.0 }
-    return zoomLevel.clamped(to: zoomRange)
+    CanvasTransform(scale: zoomLevel).effectiveScale(in: zoomRange)
   }
 
 }

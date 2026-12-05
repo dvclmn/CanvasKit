@@ -18,6 +18,8 @@ struct CanvasFeedbackEnvironmentModifier: ViewModifier {
   @Environment(\.zoomRange) private var zoomRange
   @State private var viewportSize: Size<ViewportSpace> = .zero
 
+  @Binding var transform: CanvasTransform
+
   func body(content: Content) -> some View {
     content
       .environment(\.canvasFeedbackContext, context)
@@ -28,7 +30,7 @@ struct CanvasFeedbackEnvironmentModifier: ViewModifier {
 
   private var context: CanvasFeedbackContext {
     .init(
-      transform: store.currentTransform,
+      transform: transform,
       canvasSize: store.coordinateSpaceMapper(in: explicitCanvasSize)?.canvasSize,
       viewportSize: viewportSize,
       zoomRange: zoomRange,
@@ -36,7 +38,6 @@ struct CanvasFeedbackEnvironmentModifier: ViewModifier {
       effectiveToolID: store.effectiveTool.id,
       interactionActivity: store.canvasInteractionActivity,
       input: store.latestFeedbackInput,
-      transformBaseline: store.feedbackTransformBaseline,
     )
   }
 }
