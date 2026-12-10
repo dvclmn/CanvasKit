@@ -13,8 +13,7 @@ import SwiftUI
 /// over how a View nested within `CanvasView` should be displayed outside
 /// the canvas size.
 ///
-/// Modifier `canvasFrame()` is placed before
-/// `clipShape(_:style:)`, so that clipping matches canvas size correctly.
+/// The artwork frame is applied before clipping so the mask matches the artwork size.
 struct ArtworkDecomposed<Content: View>: View {
   let rounding: Double
   let explicitCanvasSize: Size<CanvasSpace>?
@@ -40,27 +39,15 @@ extension ArtworkDecomposed {
   private func SubViews(_ subviews: SubviewsCollection) -> some View {
     ZStack {
       ForEach(subviews) { subview in
-        switch subview.containerValues.canvasClipping.resolved {
-          case .clipped:
-            subview
-              .canvasFrame(explicitCanvasSize)
-              .clipShape(.rect(cornerRadius: rounding))
-
-          case .dimmed:
-            subview
-              .canvasFrame(explicitCanvasSize)
-
-              .mask {
-                CanvasDimmingMask(
-                  cornerRadius: rounding,
-                  dimmingAmount: subview.containerValues.canvasClipping.normalisedDimmingAmount,
-                )
-              }
-
-          case .none:
-            subview
-              .canvasFrame(explicitCanvasSize)
-        }
+        subview
+          .canvasFrame(explicitCanvasSize)
+          .modifier(
+            CanvasClippingModifier(
+              clipping: subview.containerValues.canvasClipping,
+              cornerRadius: rounding,
+              artworkFrame: nil,
+            )
+          )
       }
     } // END zstack
   }

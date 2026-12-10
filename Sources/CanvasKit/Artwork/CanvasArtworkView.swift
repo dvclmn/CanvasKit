@@ -14,7 +14,7 @@ struct CanvasArtwork<Content: View>: View {
   @Environment(\.panOffset) private var panOffset
   @Environment(\.explicitCanvasSize) private var explicitCanvasSize
 
-  let rounding: Double = 3
+  let rounding = Constants.artworkCornerRadius
   let lineWidth: Double = 1
 
   @ViewBuilder var content: () -> Content

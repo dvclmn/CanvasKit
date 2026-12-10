@@ -19,7 +19,7 @@ struct CanvasCoreView<Content: View>: View {
           .overlay(alignment: Constants.canvasAlignment) {
             CanvasArtwork(content: content)
           }
-//          .clipped()
+          .coordinateSpace(.named(ViewportSpace.artworkViewport))
           .ignoresSafeArea(.container, edges: ignoredSafeEdges)
       }
   }

@@ -15,6 +15,7 @@ import SwiftUI
       Self.minZoomLowerBound...Self.minZoomUpperBound
     }
 
+    static let artworkCornerRadius: Double = 3
     static let canvasAnchor: UnitPoint = .center
     static let canvasAlignment: Alignment = .center
   }

@@ -7,44 +7,59 @@
 
 import SwiftUI
 
-/// Keeps artwork fully visible inside its bounds while reducing the opacity
-/// of any visual overflow that remains visible within the viewport.
-struct CanvasDimmingMask: View {
+struct CanvasClippingModifier: ViewModifier {
+  let clipping: CanvasClipping
   let cornerRadius: Double
-  let dimmingAmount: Double
+  let artworkFrame: CGRect?
 
-  private var outsideOpacity: Double { 1 - dimmingAmount }
+  func body(content: Content) -> some View {
+    let artworkShape = CanvasArtworkShape(frame: artworkFrame, cornerRadius: cornerRadius)
 
-  var body: some View {
-    GeometryReader { proxy in
-      if let viewportBounds = proxy.bounds(of: .named(ViewportSpace.viewport)) {
-        ZStack {
-          ViewportBoundsShape(bounds: viewportBounds)
-            .fill(.white.opacity(outsideOpacity))
-
-          RoundedRectangle(cornerRadius: cornerRadius)
-            .fill(.white)
+    switch clipping.resolved {
+      case .clipped:
+        content.clipShape(artworkShape)
+      case .dimmed:
+        content.mask {
+          CanvasDimmingMask(
+            artworkShape: artworkShape,
+            outsideOpacity: 1 - clipping.normalisedDimmingAmount,
+          )
         }
-      } else {
-        RoundedRectangle(cornerRadius: cornerRadius)
-          .fill(.white)
-      }
+      case .none:
+        content
     }
-    .allowsHitTesting(false)
   }
 }
 
-/// Draws the viewport in the mask's local coordinate space.
-///
-/// `GeometryProxy.bounds(of:)` performs the coordinate-space conversion, so
-/// this path naturally follows the viewport through canvas pan and zoom
-/// without an arbitrary outside extent or stored geometry state.
-private struct ViewportBoundsShape: Shape {
-  let bounds: CGRect
+private struct CanvasArtworkShape: Shape {
+  let frame: CGRect?
+  let cornerRadius: Double
 
-  func path(in _: CGRect) -> Path {
-    Path { path in
-      path.addRect(bounds)
+  func path(in rect: CGRect) -> Path {
+    RoundedRectangle(cornerRadius: cornerRadius).path(in: frame ?? rect)
+  }
+}
+
+/// Preserves full opacity inside the artwork and reduces opacity over the
+/// rest of the drawing region, including any ignored safe-area edges.
+private struct CanvasDimmingMask: View {
+  let artworkShape: CanvasArtworkShape
+  let outsideOpacity: Double
+
+  var body: some View {
+    GeometryReader { proxy in
+      ZStack {
+        if artworkShape.frame != nil {
+          Rectangle().fill(.white.opacity(outsideOpacity))
+        } else if let viewportBounds = proxy.bounds(of: .named(ViewportSpace.artworkViewport))
+          ?? proxy.bounds(of: .named(ViewportSpace.viewport))
+        {
+          Path(viewportBounds).fill(.white.opacity(outsideOpacity))
+        }
+
+        artworkShape.fill(.white)
+      }
     }
+    .allowsHitTesting(false)
   }
 }
