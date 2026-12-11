@@ -6,24 +6,32 @@
 //
 
 import SwiftUI
+private import ViewTools
 
-public struct CanvasClippingControls: View {
+public struct CanvasClippingControls<SliderView: View>: View {
+
+  //  @Environment(\.frameWidth) private var frameWidth
 
   @State private var lastDimmingAmount: Double
-  private static let defaultDimmingAmount = 0.5
 
   @Binding private var clipping: CanvasClipping
   private let spacing: CGFloat
+  private let slider: SliderView
+  private let hasSuppliedSlider: Bool
 
-  public init(
-    _ clipping: Binding<CanvasClipping>,
+  private init(
+    clipping: Binding<CanvasClipping>,
     spacing: CGFloat = 10,
+    hasSuppliedSlider: Bool,
+    @ViewBuilder slider: @escaping () -> SliderView,
   ) {
     self._clipping = clipping
     self.spacing = spacing
+    self.slider = slider()
+    self.hasSuppliedSlider = hasSuppliedSlider
 
     let dimming = clipping.wrappedValue.preferredDimmingAmount(
-      fallback: Self.defaultDimmingAmount
+      fallback: CanvasClipping.defaultDimmingAmount
     )
     self._lastDimmingAmount = State(initialValue: dimming)
   }
@@ -38,17 +46,16 @@ public struct CanvasClippingControls: View {
       .pickerStyle(.segmented)
 
       if clipping.meta == .dimmed {
-        Slider(
-          value: dimmingAmount,
-          in: 0...1,
-        ) {
-          Text("Dimming")
+        if hasSuppliedSlider {
+          slider
+        } else {
+          Slider(
+            value: dimmingAmount,
+            in: 0...1,
+          ) {
+            Text("Dimming")
+          }
         }
-        //        minimumValueLabel: {
-        //          Text("0")
-        //        } maximumValueLabel: {
-        //          Text("1")
-        //        }
       }
     }
     .onChange(of: clipping) { _, newValue in
@@ -87,5 +94,34 @@ extension CanvasClipping {
   fileprivate func preferredDimmingAmount(fallback: Double) -> Double {
     guard case .dimmed = self else { return fallback }
     return normalisedDimmingAmount
+  }
+}
+
+extension CanvasClippingControls {
+  public init(
+    _ clipping: Binding<CanvasClipping>,
+    spacing: CGFloat = 10,
+    @ViewBuilder slider: @escaping () -> SliderView,
+  ) {
+    self.init(
+      clipping: clipping,
+      spacing: spacing,
+      hasSuppliedSlider: false,
+      slider: slider,
+    )
+  }
+}
+
+extension CanvasClippingControls where SliderView == EmptyView {
+  public init(
+    _ clipping: Binding<CanvasClipping>,
+    spacing: CGFloat = 10,
+  ) {
+    self.init(
+      clipping: clipping,
+      spacing: spacing,
+      hasSuppliedSlider: false,
+      slider: { EmptyView() },
+    )
   }
 }

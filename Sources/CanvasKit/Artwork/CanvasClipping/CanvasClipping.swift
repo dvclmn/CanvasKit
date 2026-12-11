@@ -25,6 +25,7 @@ public enum CanvasClipping: Hashable, Codable, Sendable {
 }
 
 extension CanvasClipping {
+  static let defaultDimmingAmount = 0.5
 
   public func displayString(showsDimmingValue: Bool = true) -> String {
     switch self {
@@ -41,29 +42,29 @@ extension CanvasClipping {
   }
 }
 
+extension CanvasClipping: CustomStringConvertible {
+  public var description: String {
+    displayString(showsDimmingValue: true)
+  }
+}
+
 extension CanvasClipping {
   static func normaliseDimmingAmount(_ amount: Double) -> Double {
     guard !amount.isNaN else { return 0 }
-    
+
     return min(max(amount, 0), 1)
   }
-  
+
   var normalisedDimmingAmount: Double {
     guard case .dimmed(let amount) = self else { return 0 }
     return Self.normaliseDimmingAmount(Double(amount))
   }
-  
+
   var resolved: CanvasClipping {
     switch self {
       case .dimmed where normalisedDimmingAmount <= 0: .none
       case .dimmed where normalisedDimmingAmount >= 1: .clipped
       default: self
     }
-  }
-}
-
-extension CanvasClipping: CustomStringConvertible {
-  public var description: String {
-    displayString(showsDimmingValue: true)
   }
 }
