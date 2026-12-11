@@ -6,33 +6,26 @@
 //
 
 import SwiftUI
-private import ViewTools
 
 public struct CanvasClippingControls<SliderView: View>: View {
 
-  //  @Environment(\.frameWidth) private var frameWidth
-
+  // The other clipping modes have no associated dimming amount.
   @State private var lastDimmingAmount: Double
 
   @Binding private var clipping: CanvasClipping
   private let spacing: CGFloat
-  private let slider: SliderView
-  private let hasSuppliedSlider: Bool
+  private let slider: ((Binding<Double>) -> SliderView)?
 
   private init(
     clipping: Binding<CanvasClipping>,
-    spacing: CGFloat = 10,
-    hasSuppliedSlider: Bool,
-    @ViewBuilder slider: @escaping () -> SliderView,
+    spacing: CGFloat,
+    slider: ((Binding<Double>) -> SliderView)?,
   ) {
     self._clipping = clipping
     self.spacing = spacing
-    self.slider = slider()
-    self.hasSuppliedSlider = hasSuppliedSlider
+    self.slider = slider
 
-    let dimming = clipping.wrappedValue.preferredDimmingAmount(
-      fallback: CanvasClipping.defaultDimmingAmount
-    )
+    let dimming = clipping.wrappedValue.activeDimmingAmount ?? CanvasClipping.defaultDimmingAmount
     self._lastDimmingAmount = State(initialValue: dimming)
   }
 
@@ -46,11 +39,11 @@ public struct CanvasClippingControls<SliderView: View>: View {
       .pickerStyle(.segmented)
 
       if clipping.meta == .dimmed {
-        if hasSuppliedSlider {
-          slider
+        if let slider {
+          slider($clipping.sliderDimmingAmount)
         } else {
           Slider(
-            value: dimmingAmount,
+            value: $clipping.sliderDimmingAmount,
             in: 0...1,
           ) {
             Text("Dimming")
@@ -58,9 +51,8 @@ public struct CanvasClippingControls<SliderView: View>: View {
         }
       }
     }
-    .onChange(of: clipping) { _, newValue in
-      guard case .dimmed = newValue else { return }
-      lastDimmingAmount = newValue.normalisedDimmingAmount
+    .onChange(of: clipping.activeDimmingAmount) { _, amount in
+      if let amount { lastDimmingAmount = amount }
     }
   }
 }
@@ -71,6 +63,11 @@ extension CanvasClippingControls {
       clipping.meta
 
     } set: { newMode in
+      guard newMode != clipping.meta else { return }
+
+      // Capture the live value in case the change observer has yet to run.
+      if let amount = clipping.activeDimmingAmount { lastDimmingAmount = amount }
+
       switch newMode {
         case .clipped: self.clipping = .clipped
         case .dimmed: self.clipping = .dimmed(CGFloat(lastDimmingAmount))
@@ -78,37 +75,41 @@ extension CanvasClippingControls {
       }
     }
   }
+}
 
-  fileprivate var dimmingAmount: Binding<Double> {
-    Binding {
-      clipping.preferredDimmingAmount(fallback: lastDimmingAmount)
-    } set: { newValue in
-      let normalisedValue = CanvasClipping.normaliseDimmingAmount(newValue)
-      lastDimmingAmount = normalisedValue
-      clipping = .dimmed(CGFloat(normalisedValue))
+private extension CanvasClipping {
+  var activeDimmingAmount: Double? {
+    guard case .dimmed = self else { return nil }
+    return normalisedDimmingAmount
+  }
+
+  var sliderDimmingAmount: Double {
+    get { normalisedDimmingAmount }
+    set {
+      // A late slider write must not switch the mode back to dimmed.
+      guard case .dimmed = self else { return }
+      self = .dimmed(CGFloat(Self.normaliseDimmingAmount(newValue)))
     }
   }
 }
 
-extension CanvasClipping {
-  fileprivate func preferredDimmingAmount(fallback: Double) -> Double {
-    guard case .dimmed = self else { return fallback }
-    return normalisedDimmingAmount
-  }
-}
-
 extension CanvasClippingControls {
+  /// Supplies a custom slider with a `0...1` binding to the active dimming amount.
+  public init(
+    _ clipping: Binding<CanvasClipping>,
+    spacing: CGFloat = 10,
+    @ViewBuilder slider: @escaping (Binding<Double>) -> SliderView,
+  ) {
+    self.init(clipping: clipping, spacing: spacing, slider: slider)
+  }
+
   public init(
     _ clipping: Binding<CanvasClipping>,
     spacing: CGFloat = 10,
     @ViewBuilder slider: @escaping () -> SliderView,
   ) {
-    self.init(
-      clipping: clipping,
-      spacing: spacing,
-      hasSuppliedSlider: false,
-      slider: slider,
-    )
+    let suppliedSlider = slider()
+    self.init(clipping: clipping, spacing: spacing, slider: { _ in suppliedSlider })
   }
 }
 
@@ -117,11 +118,6 @@ extension CanvasClippingControls where SliderView == EmptyView {
     _ clipping: Binding<CanvasClipping>,
     spacing: CGFloat = 10,
   ) {
-    self.init(
-      clipping: clipping,
-      spacing: spacing,
-      hasSuppliedSlider: false,
-      slider: { EmptyView() },
-    )
+    self.init(clipping: clipping, spacing: spacing, slider: nil)
   }
 }
