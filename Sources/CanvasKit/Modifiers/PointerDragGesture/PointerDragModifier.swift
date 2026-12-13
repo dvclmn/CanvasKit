@@ -47,7 +47,7 @@ struct PointerDragModifier: ViewModifier {
   let marqueeColour: Color
   let coordinateSpace: CoordinateSpace
   let minimumDistance: CGFloat
-  let didUpdatePayload: DragEventUpdate
+  let didUpdatePayload: (PointerDragPayload?, InteractionPhase, Point<ViewportSpace>?) -> Void
 
   func body(content: Content) -> some View {
     content
@@ -93,12 +93,12 @@ extension PointerDragModifier {
       if showsMarquee, case .rect(let from, let current) = payload {
         marqueeRect = Rect<ViewportSpace>(from: from, to: current)
       }
-      didUpdatePayload(payload, phase)
+      didUpdatePayload(payload, phase, gestureValue.startLocation.viewportPoint)
     }
     .onEnded { gestureValue in
       guard dragState.isActive else { return }
       let payload = dragState.update(gestureValue)
-      didUpdatePayload(payload, .ended)
+      didUpdatePayload(payload, .ended, gestureValue.startLocation.viewportPoint)
       dragState.end()
       marqueeRect = nil
     }
@@ -110,6 +110,6 @@ extension PointerDragModifier {
     guard dragState.isActive else { return }
     dragState.end()
     marqueeRect = nil
-    didUpdatePayload(nil, .cancelled)
+    didUpdatePayload(nil, .cancelled, nil)
   }
 }

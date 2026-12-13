@@ -7,11 +7,11 @@
 
 import SwiftUI
 
-private struct ViewportPinchGestureModifier: ViewModifier {
+struct ViewportPinchGestureModifier: ViewModifier {
   @State private var eventAccumulator = ViewportPinchEventAccumulator()
 
   let isEnabled: Bool
-  let action: ViewportPinchOutput
+  let action: (ViewportPinchEvent, Point<ViewportSpace>) -> Void
 
   func body(content: Content) -> some View {
     content
@@ -32,7 +32,7 @@ private struct ViewportPinchGestureModifier: ViewModifier {
           return
         }
 
-        action(event)
+        action(event, value.startLocation.viewportPoint)
       }
       .onEnded { value in
         guard let event = eventAccumulator.ended(
@@ -41,7 +41,7 @@ private struct ViewportPinchGestureModifier: ViewModifier {
           return
         }
 
-        action(event)
+        action(event, value.startLocation.viewportPoint)
       }
   }
 }
@@ -59,7 +59,7 @@ extension View {
     modifier(
       ViewportPinchGestureModifier(
         isEnabled: isEnabled,
-        action: action,
+        action: { event, _ in action(event) },
       )
     )
   }

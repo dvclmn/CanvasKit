@@ -1,6 +1,6 @@
 //
 //  CanvasCoreView.swift
-//  BaseComponents
+//  CanvasKit
 //
 //  Created by Dave Coleman on 6/8/2025.
 //

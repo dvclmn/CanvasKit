@@ -12,6 +12,9 @@ private import CoreTools
 
 /// Captures AppKit scroll-wheel events as CanvasKit swipe gestures.
 class SwipeTrackingNSView: NSView {
+  // Match SwiftUI's top-left viewport origin when converting window locations.
+  override var isFlipped: Bool { true }
+
   var onSwipeGesture: SwipeHandler?
 
   override func scrollWheel(with event: NSEvent) {

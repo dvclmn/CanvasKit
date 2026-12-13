@@ -44,7 +44,7 @@ extension View {
         marqueeColour: marqueeColour,
         coordinateSpace: coordinateSpace,
         minimumDistance: minimumDistance,
-        didUpdatePayload: didUpdatePayload,
+        didUpdatePayload: { payload, phase, _ in didUpdatePayload(payload, phase) },
       )
     )
   }

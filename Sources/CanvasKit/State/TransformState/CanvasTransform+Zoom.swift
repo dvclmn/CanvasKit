@@ -5,7 +5,24 @@
 //  Created by Dave Coleman on 19/11/2026.
 //
 
+import Foundation
+
 extension CanvasTransform {
+
+  /// Compensate for centre-based scaling in viewport points. Use the actual
+  /// scale ratio after clamping so repeated input at a limit cannot cause pan.
+  mutating func preserveZoomFocus(
+    _ focus: Point<ViewportSpace>,
+    layoutCentre: Point<ViewportSpace>,
+    previousScale: Double,
+  ) {
+    guard scale != previousScale else { return }
+    let correction = 1 - scale / previousScale
+    let dx = focus.x - layoutCentre.x - translation.width
+    let dy = focus.y - layoutCentre.y - translation.height
+    guard dx.isFinite, dy.isFinite else { return }
+    translation += Size<ViewportSpace>(width: dx, height: dy) * correction
+  }
 
   /// The scale CanvasView renders for the range supplied to `canvasZoomRange(_:)`.
   /// A non-positive or non-finite scale starts at actual size before clamping.

@@ -57,6 +57,15 @@ struct CanvasArtwork<Content: View>: View {
     .rotationEffect(rotation, anchor: .center)
     .offset(panOffset)
 
+    // Outside the visual effects, layout gives us the unpanned centre even
+    // when the artwork extends beneath window chrome.
+    .onGeometryChange(for: Point<ViewportSpace>.self) { proxy in
+      let frame = proxy.frame(in: .named(ViewportSpace.viewport))
+      return Point<ViewportSpace>(x: frame.midX, y: frame.midY)
+    } action: { centre in
+      store.artworkLayoutCentre = centre
+    }
+
     .frame(
       maxWidth: .infinity,
       maxHeight: .infinity,

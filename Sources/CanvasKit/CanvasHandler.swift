@@ -14,6 +14,8 @@ final class CanvasHandler {
   /// Absent when the caller supplies no tool configuration.
   let toolHandler: ToolHandler?
   var pointer: PointerState<ViewportSpace> = .init()
+  var artworkLayoutCentre: Point<ViewportSpace>?
+  private var swipeFocus: Point<ViewportSpace>?
   private var pinch = PinchZoomComputation()
   private var pointerEventSequence: UInt64 = 0
 
@@ -70,9 +72,34 @@ final class CanvasHandler {
 
 extension CanvasHandler {
 
+  func processViewportSwipe(
+    _ event: SwipeEvent,
+    zoomRange: ClosedRange<Double>,
+    transform: Binding<CanvasTransform>,
+  ) {
+    // Capture the pointer when Option zoom starts, including mid-pan.
+    // A phase-less scroll wheel sample stands on its own.
+    let startsHere = event.phase == .began || event.phase == .none
+    let focus = startsHere ? event.location : (swipeFocus ?? event.location)
+    if event.phase.isActive && event.modifiers.contains(.option) {
+      if startsHere || swipeFocus == nil { swipeFocus = focus }
+    } else if swipeFocus != nil {
+      swipeFocus = nil
+    }
+    processInteraction(
+      .swipe(delta: event.delta),
+      zoomFocus: focus,
+      phase: event.phase,
+      modifiers: event.modifiers,
+      zoomRange: zoomRange,
+      transform: transform,
+    )
+  }
+
   /// Routes magnification through the same tool and commit policy as other input.
   func processViewportPinch(
     _ event: ViewportPinchEvent,
+    startLocation: Point<ViewportSpace>? = nil,
     sensitivity: Double,
     modifiers: EventModifiers,
     zoomRange: ClosedRange<Double>,
@@ -92,6 +119,7 @@ extension CanvasHandler {
       )
     let committed = processInteraction(
       .pinch(scale: scale),
+      zoomFocus: startLocation,
       phase: event.phase == .began ? .changed : event.phase,
       modifiers: modifiers,
       zoomRange: zoomRange,
@@ -119,6 +147,7 @@ extension CanvasHandler {
   @discardableResult
   func processInteraction(
     _ interaction: Interaction,
+    zoomFocus: Point<ViewportSpace>? = nil,
     phase: InteractionPhase,
     modifiers: EventModifiers,
     zoomRange: ClosedRange<Double>,
@@ -146,6 +175,7 @@ extension CanvasHandler {
     ).resolve(transform: visibleTransform)
     let committedTransform = applyResolvedAdjustment(
       adjustment,
+      zoomFocus: zoomFocus,
       zoomRange: zoomRange,
       transform: transform,
     )
@@ -183,6 +213,7 @@ extension CanvasHandler {
 
   private func applyResolvedAdjustment(
     _ adjustment: InteractionAdjustment?,
+    zoomFocus: Point<ViewportSpace>?,
     zoomRange: ClosedRange<Double>,
     transform: Binding<CanvasTransform>,
   ) -> CanvasTransform? {
@@ -193,6 +224,14 @@ extension CanvasHandler {
         let current = transform.wrappedValue
         var nextTransform = update.updatedState(current)
         nextTransform.scale = nextTransform.effectiveScale(in: zoomRange)
+
+        if case .scale = update, let zoomFocus, let artworkLayoutCentre {
+          nextTransform.preserveZoomFocus(
+            zoomFocus,
+            layoutCentre: artworkLayoutCentre,
+            previousScale: current.effectiveScale(in: zoomRange),
+          )
+        }
 
         guard nextTransform != current else { return current }
         transform.wrappedValue = nextTransform

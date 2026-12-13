@@ -25,24 +25,23 @@ struct InteractionModifiers: ViewModifier {
       .onSwipeGesture(
         isEnabled: isEnabled(for: .swipe)
       ) { event in
-        store.processInteraction(
-          .swipe(delta: event.delta),
-          phase: event.phase,
-          modifiers: event.modifiers,
+        store.processViewportSwipe(
+          event,
           zoomRange: zoomRange,
           transform: $transform,
         )
       }
 
-      .onViewportPinch { event in
+      .modifier(ViewportPinchGestureModifier(isEnabled: true) { event, start in
         store.processViewportPinch(
           event,
+          startLocation: start,
           sensitivity: zoomSensitivity,
           modifiers: modifiers,
           zoomRange: zoomRange,
           transform: $transform,
         )
-      }
+      })
 
       .onContinuousHover(coordinateSpace: .named(ViewportSpace.viewport)) { phase in
         guard let location = phase.location else {
@@ -66,6 +65,7 @@ struct InteractionModifiers: ViewModifier {
         guard isEnabled(for: .tap) else { return }
         store.processInteraction(
           .tap(location: location.viewportPoint),
+          zoomFocus: location.viewportPoint,
           phase: .ended,
           modifiers: modifiers,
           zoomRange: zoomRange,
@@ -73,12 +73,14 @@ struct InteractionModifiers: ViewModifier {
         )
       }
 
-      .onPointerDragGesture(
+      .modifier(PointerDragModifier(
         behaviour: dragConfiguration.behaviour,
         isEnabled: isEnabled(for: .drag),
         showsMarquee: dragConfiguration.showsMarquee,
+        marqueeColour: .accentColor,
+        coordinateSpace: .named(ViewportSpace.viewport),
         minimumDistance: dragConfiguration.minimumDistance,
-      ) { payload, phase in
+      ) { payload, phase, start in
 
         guard let payload else {
           if phase.isTerminal {
@@ -93,12 +95,13 @@ struct InteractionModifiers: ViewModifier {
 
         store.processInteraction(
           .drag(payload),
+          zoomFocus: start,
           phase: phase,
           modifiers: modifiers,
           zoomRange: zoomRange,
           transform: $transform,
         )
-      }
+      })
   }
 }
 

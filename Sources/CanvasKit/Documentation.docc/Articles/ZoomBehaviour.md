@@ -78,9 +78,17 @@ WindowGroup {
 }
 ```
 
+## Zoom focus
+
+In ``CanvasView``, Option-swipe keeps the artwork under the initial pointer location fixed. The Zoom tool uses the click location for both click directions and the original mouse-down location throughout a drag. A pinch uses the start location supplied by SwiftUI’s `MagnifyGesture`.
+
+CanvasKit commits scale and translation together. For example, doubling the scale around a point 50 points to the right of the artwork’s current centre would move that point another 50 points right. CanvasKit moves the artwork 50 points left to compensate. The calculation uses the visible scale before and after clamping, so continued input at a zoom limit cannot move the artwork.
+
+This applies to scale adjustments from tools handling those gestures too. Programmatic scale changes and the standalone `onPinchGesture` modifier retain their existing behaviour.
+
 ## Pinch zoom
 
-Pinch gestures are backed by SwiftUI `MagnifyGesture`. CanvasKit tracks the gesture start zoom, converts magnification into a proposed absolute zoom, then commits the resolved value. Once the zoom reaches either range limit, further movement past that limit updates the pinch anchor. The first sample in the opposite direction moves the canvas away from the limit.
+Pinch gestures are backed by SwiftUI `MagnifyGesture`. CanvasKit tracks the gesture start zoom, converts magnification into a proposed absolute zoom, then commits the resolved value. Once the zoom reaches either range limit, further movement past that limit resets the magnification baseline while keeping the spatial focus fixed. The first sample in the opposite direction moves the canvas away from the limit.
 
 `zoomSensitivity(_:)` controls the response curve on a `0...1` scale. Lower values are gentler; higher values cover more zoom range per gesture.
 
