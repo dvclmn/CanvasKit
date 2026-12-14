@@ -9,7 +9,7 @@ import SwiftUI
 
 /// Internal state machine for ``PointerDragModifier``.
 ///
-/// Handles both ``PointerDragBehaviour/marquee`` and ``PointerDragBehaviour/continuous(_:)`` modes:
+/// Handles both ``PointerDragBehaviour/marquee(showsOverlay:)`` and ``PointerDragBehaviour/continuous(axes:)`` modes:
 ///
 /// ## Continuous
 /// Produces frame-to-frame deltas, the difference in
@@ -47,7 +47,7 @@ extension DragGestureState {
     isActive = true
 
     switch behaviour {
-      case .marquee:
+      case .marquee(_):
         return .rect(
           from: .init(fromPoint: gestureValue.startLocation),
           current: .init(fromPoint: gestureValue.location),

@@ -7,25 +7,34 @@
 
 import Foundation
 
-/// Capture and presentation policy for a tool's pointer drag.
-///
-/// ``behaviour`` determines the shape of the delivered drag payload, while
-/// ``showsMarquee`` independently controls CanvasKit's transient rectangle
-/// overlay. Hiding the overlay does not suppress or otherwise change the drag
-/// lifecycle published through ``CanvasDragEvent``.
+/// The drag behaviour and the distance required to begin tracking.
 public struct PointerDragConfiguration: Sendable, Equatable {
   public let behaviour: PointerDragBehaviour
   public let minimumDistance: CGFloat
-  public let showsMarquee: Bool
 
   public init(
     behaviour: PointerDragBehaviour = .marquee,
     minimumDistance: CGFloat = 5,
-    showsMarquee: Bool = true,
   ) {
     self.behaviour = behaviour
     self.minimumDistance = minimumDistance
-    self.showsMarquee = behaviour.isMarquee && showsMarquee
+  }
+
+  @available(*, deprecated, message: "Use .marquee(showsOverlay:) for marquee drags and omit showsMarquee for continuous drags.")
+  public init(
+    behaviour: PointerDragBehaviour = .marquee,
+    minimumDistance: CGFloat = 5,
+    showsMarquee: Bool,
+  ) {
+    self.init(
+      behaviour: behaviour.isMarquee ? .marquee(showsOverlay: showsMarquee) : behaviour,
+      minimumDistance: minimumDistance,
+    )
+  }
+
+  @available(*, deprecated, message: "Read the showsOverlay value of .marquee(showsOverlay:) instead.")
+  public var showsMarquee: Bool {
+    behaviour.showsMarquee
   }
 }
 

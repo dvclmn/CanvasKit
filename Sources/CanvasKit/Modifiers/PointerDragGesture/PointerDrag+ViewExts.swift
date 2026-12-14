@@ -29,8 +29,6 @@ extension View {
     behaviour: PointerDragBehaviour,
     isEnabled: Bool = true,
     coordinateSpace: CoordinateSpace = .local,
-//    showsMarquee: Bool = true,
-//    marqueeColour: Color = .accentColor,
     minimumDistance: CGFloat = 5,
     didUpdatePayload: @escaping DragEventUpdate,
   ) -> some View {
@@ -38,12 +36,15 @@ extension View {
       PointerDragModifier(
         behaviour: behaviour,
         isEnabled: isEnabled,
-//        showsMarquee: showsMarquee,
-//        marqueeColour: marqueeColour,
         coordinateSpace: coordinateSpace,
         minimumDistance: minimumDistance,
         didUpdatePayload: { payload, phase, _ in didUpdatePayload(payload, phase) },
       )
     )
   }
+
+  public func canvasDragMarqueeColour(_ colour: Color?) -> some View {
+    environment(\.dragMarqueeColour, colour)
+  }
+
 }

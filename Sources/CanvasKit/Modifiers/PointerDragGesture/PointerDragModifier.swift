@@ -43,8 +43,6 @@ struct PointerDragModifier: ViewModifier {
   /// `onChange(of: behaviour)` to detect tool switches.
   let behaviour: PointerDragBehaviour
   let isEnabled: Bool
-  //  let showsMarquee: Bool
-  //  let marqueeColour: Color
   let coordinateSpace: CoordinateSpace
   let minimumDistance: CGFloat
   let didUpdatePayload: (PointerDragPayload?, InteractionPhase, Point<ViewportSpace>?) -> Void
@@ -62,14 +60,11 @@ struct PointerDragModifier: ViewModifier {
           isEnabled: showsMarquee,
         )
       )
-      //      .drawMarqueeRect(
-      //        marqueeRect?.cgRect,
-      //        colour: marqueeColour,
-      //        isEnabled: behaviour.isMarquee && showsMarquee,
-      //      )
       .onChange(of: behaviour, initial: true) { _, newValue in
-        cancelActiveDrag()
-        // Update `DragGestureState` so it has the right behaviour.
+        // Changing only overlay visibility preserves the current rectangle drag.
+        if !(dragState.behaviour.isMarquee && newValue.isMarquee) {
+          cancelActiveDrag()
+        }
         dragState.behaviour = newValue
       }
       .onChange(of: isEnabled, initial: true) { _, isEnabled in
@@ -91,8 +86,7 @@ struct PointerDragModifier: ViewModifier {
 extension PointerDragModifier {
 
   private var showsMarquee: Bool {
-    behaviour.isMarquee && marqueeColour != nil
-    //    marqueeColour != nil
+    behaviour.showsMarquee && marqueeColour != nil
   }
 
   private var dragGesture: some Gesture {

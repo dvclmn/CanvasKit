@@ -18,7 +18,7 @@ public struct SelectTool: CanvasTool {
   public let showsMarquee: Bool
 
   public var dragConfiguration: PointerDragConfiguration {
-    .init(behaviour: .marquee, showsMarquee: showsMarquee)
+    .init(behaviour: .marquee(showsOverlay: showsMarquee))
   }
   public var inputCapabilities: [ToolCapability] {
     [

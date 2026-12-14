@@ -17,17 +17,17 @@ struct PointerDragConfigurationTests {
       tool.inputCapabilities.first { $0.interactionKind == .drag }
     )
 
-    #expect(tool.dragConfiguration.behaviour == .marquee)
-    #expect(tool.dragConfiguration.showsMarquee == false)
+    #expect(tool.dragConfiguration.behaviour == .marquee(showsOverlay: false))
+    #expect(!tool.dragConfiguration.behaviour.showsMarquee)
     #expect(dragCapability.intent == .select)
   }
 
-  @Test func continuousDragDoesNotExposeMarqueePresentation() {
-    let configuration = PointerDragConfiguration(
-      behaviour: .continuous(),
-      showsMarquee: true,
-    )
+  @Test func defaultMarqueeRequestsOverlay() {
+    #expect(PointerDragConfiguration().behaviour.showsMarquee)
+    #expect(SelectTool().dragConfiguration.behaviour.showsMarquee)
+  }
 
-    #expect(configuration.showsMarquee == false)
+  @Test func continuousDragDoesNotExposeMarqueePresentation() {
+    #expect(!PointerDragConfiguration.continuous.behaviour.showsMarquee)
   }
 }

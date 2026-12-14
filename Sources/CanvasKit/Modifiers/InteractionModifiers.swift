@@ -76,8 +76,6 @@ struct InteractionModifiers: ViewModifier {
       .modifier(PointerDragModifier(
         behaviour: dragConfiguration.behaviour,
         isEnabled: isEnabled(for: .drag),
-//        showsMarquee: dragConfiguration.showsMarquee,
-//        marqueeColour: .accentColor,
         coordinateSpace: .named(ViewportSpace.viewport),
         minimumDistance: dragConfiguration.minimumDistance,
       ) { payload, phase, start in
