@@ -7,11 +7,6 @@
 
 import SwiftUI
 
-extension EnvironmentValues {
-  /// Feedback context for descendants of the nearest canvas; `nil` outside it.
-  @Entry public var canvasFeedbackContext: CanvasFeedbackContext? = nil
-}
-
 struct CanvasFeedbackEnvironmentModifier: ViewModifier {
   @Environment(CanvasHandler.self) private var store
   @Environment(\.explicitCanvasSize) private var explicitCanvasSize

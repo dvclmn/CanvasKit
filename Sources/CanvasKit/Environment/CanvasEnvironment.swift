@@ -14,6 +14,12 @@ extension EnvironmentValues {
   @Entry var explicitCanvasSize: Size<CanvasSpace>?
   @Entry var ignoredSafeEdges: Edge.Set = []
 
+  /// Feedback context for descendants of the nearest canvas; `nil` outside it.
+  @Entry public var canvasFeedbackContext: CanvasFeedbackContext? = nil
+
+  /// Pass nil to disable marquee rendering entirely
+  @Entry public var dragMarqueeColour: Color? = .accentColor
+
 }
 
 // MARK: - Tools

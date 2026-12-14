@@ -5,8 +5,8 @@
 //  Created by Dave Coleman on 14/1/2026.
 //
 
-import SwiftUI
 private import CoreTools
+import SwiftUI
 private import ViewTools
 
 /// Callback receiving the drag payload and interaction phase.
@@ -31,7 +31,7 @@ public typealias DragEventUpdate = (PointerDragPayload?, InteractionPhase) -> Vo
 /// optional marquee overlay is presentation only and does not affect delivery.
 /// State is cleared on gesture end.
 struct PointerDragModifier: ViewModifier {
-
+  @Environment(\.dragMarqueeColour) private var marqueeColour
   @State private var dragState = DragGestureState()
 
   /// Local marquee rect for the overlay — only populated in marquee mode.
@@ -43,8 +43,8 @@ struct PointerDragModifier: ViewModifier {
   /// `onChange(of: behaviour)` to detect tool switches.
   let behaviour: PointerDragBehaviour
   let isEnabled: Bool
-  let showsMarquee: Bool
-  let marqueeColour: Color
+  //  let showsMarquee: Bool
+  //  let marqueeColour: Color
   let coordinateSpace: CoordinateSpace
   let minimumDistance: CGFloat
   let didUpdatePayload: (PointerDragPayload?, InteractionPhase, Point<ViewportSpace>?) -> Void
@@ -54,11 +54,19 @@ struct PointerDragModifier: ViewModifier {
       // Once the drag reaches its minimum distance, let it take precedence
       // over gestures already attached to the content, including canvas taps.
       .highPriorityGesture(dragGesture, isEnabled: isEnabled)
-      .drawMarqueeRect(
-        marqueeRect?.cgRect,
-        colour: marqueeColour,
-        isEnabled: behaviour.isMarquee && showsMarquee,
+
+      .modifier(
+        DrawMarqueeModifier(
+          rect: marqueeRect?.cgRect,
+          colour: marqueeColour ?? .accentColor,
+          isEnabled: showsMarquee,
+        )
       )
+      //      .drawMarqueeRect(
+      //        marqueeRect?.cgRect,
+      //        colour: marqueeColour,
+      //        isEnabled: behaviour.isMarquee && showsMarquee,
+      //      )
       .onChange(of: behaviour, initial: true) { _, newValue in
         cancelActiveDrag()
         // Update `DragGestureState` so it has the right behaviour.
@@ -81,6 +89,11 @@ struct PointerDragModifier: ViewModifier {
 }
 
 extension PointerDragModifier {
+
+  private var showsMarquee: Bool {
+    behaviour.isMarquee && marqueeColour != nil
+    //    marqueeColour != nil
+  }
 
   private var dragGesture: some Gesture {
     DragGesture(

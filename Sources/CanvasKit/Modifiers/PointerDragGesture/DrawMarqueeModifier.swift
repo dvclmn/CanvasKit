@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-public struct DrawMarqueeModifier: ViewModifier {
-  
+struct DrawMarqueeModifier: ViewModifier {
   let rect: CGRect?
   let colour: Color
   let isEnabled: Bool
@@ -28,18 +27,18 @@ public struct DrawMarqueeModifier: ViewModifier {
   }
 }
 
-extension View {
-  public func drawMarqueeRect(
-    _ rect: CGRect?,
-    colour: Color = .accentColor,
-    isEnabled: Bool
-  ) -> some View {
-    self.modifier(
-      DrawMarqueeModifier(
-        rect: rect,
-        colour: colour,
-        isEnabled: isEnabled
-      )
-    )
-  }
-}
+//extension View {
+//  func drawMarqueeRect(
+//    _ rect: CGRect?,
+//    colour: Color?,
+////    isEnabled: Bool
+//  ) -> some View {
+//    self.modifier(
+//      DrawMarqueeModifier(
+//        rect: rect,
+//        colour: colour,
+//        isEnabled: isEnabled
+//      )
+//    )
+//  }
+//}
